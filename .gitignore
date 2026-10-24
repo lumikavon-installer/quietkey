@@ -19,5 +19,7 @@ evidence/*
 !evidence/release-0.2.1-verification.md
 !evidence/release-0.2.1-native-results.json
 !evidence/release-0.2.1-installed-results.json
+!evidence/release-0.2.2-verification.md
+!evidence/release-0.2.2-installed-results.json
 __pycache__/
 evidence/native-smoke/
