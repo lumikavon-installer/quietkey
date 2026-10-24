@@ -1,0 +1,746 @@
+{
+  "schema_version": 1,
+  "scope": "Evidence/qa distribution copies only; originals are never modified.",
+  "rules": "Replace project, workspace, home and temporary pathname prefixes in UTF-8 evidence, including bounded gzip text. This is not secret detection.",
+  "verification_limit": "Original hashes identify absent original bytes, not authenticity or proof tests ran. Historical result/provenance hashes remain original anchors. Delivered hashes cover transformed copies only. No earlier lost archive's acceptance is inherited.",
+  "files": [
+    {
+      "path": "evidence/core-first-compile.log",
+      "original_sha256": "3c43a140f26bc65f3682ef051e331a17deb69cfc45a226f94a77f4d0ac40c194",
+      "original_bytes": 348,
+      "delivered_sha256": "1a4fc00e664dcf55c8718b05a674b6130a8d91accb25c64f77da549ec9cca3ff",
+      "delivered_bytes": 276,
+      "operation": "utf8-path-replacement",
+      "placeholders": ["<PROJECT_ROOT>"]
+    },
+    {
+      "path": "evidence/core-integrated-first-compile.log",
+      "original_sha256": "2d176538d0569a2a82af23616a4a2ca43266b1cef40fc57225032231d4d34f0d",
+      "original_bytes": 348,
+      "delivered_sha256": "b62d6633ee1c6764f8b11d4cf6377af617b3c1870d10647c66733488b4ceca87",
+      "delivered_bytes": 276,
+      "operation": "utf8-path-replacement",
+      "placeholders": ["<PROJECT_ROOT>"]
+    },
+    {
+      "path": "evidence/crypto-password-tests.txt",
+      "original_sha256": "c3cb2aa792bc01ee4a8a337f990d26f655d0695d0f7db6c095e39936b0249506",
+      "original_bytes": 1913,
+      "delivered_sha256": "a9e3b7d28c0ac7d2c0fa957df14761af216d915942f96034df21c14d0faff102",
+      "delivered_bytes": 1841,
+      "operation": "utf8-path-replacement",
+      "placeholders": ["<PROJECT_ROOT>"]
+    },
+    {
+      "path": "evidence/desktop-reviewed-final-tests.log",
+      "original_sha256": "fc025d392619f072f9427526a19b6cfec8de6f530302a931df2dfd967cef6b5c",
+      "original_bytes": 3853,
+      "delivered_sha256": "da49012e4f857b3908bcbe0f794810b4cac99279b258cc2ad718f411597a9ee4",
+      "delivered_bytes": 3817,
+      "operation": "utf8-path-replacement",
+      "placeholders": ["<PROJECT_ROOT>"]
+    },
+    {
+      "path": "evidence/engine-first-tests.log",
+      "original_sha256": "6afa22887da91f9738f94b84f99d92a67d4f81f342807338c012cb408974eeac",
+      "original_bytes": 3714,
+      "delivered_sha256": "b8b60784834d4ba3e97ffa69344d1f02cc0a9144b486df8cd62bb07255ea1ccf",
+      "delivered_bytes": 3642,
+      "operation": "utf8-path-replacement",
+      "placeholders": ["<PROJECT_ROOT>"]
+    },
+    {
+      "path": "evidence/engine-fixed-fixtures-tests.log",
+      "original_sha256": "c763cc959841bcd0a6b30e295879ce9cc7f53d94f252c71e3fc9d21a4e3785d9",
+      "original_bytes": 1238,
+      "delivered_sha256": "3da81790047ee074fa2fa19b0a48ffa4ed918f5bf0eede7f6924e3823cc57ad5",
+      "delivered_bytes": 1166,
+      "operation": "utf8-path-replacement",
+      "placeholders": ["<PROJECT_ROOT>"]
+    },
+    {
+      "path": "evidence/import-clippy.log",
+      "original_sha256": "16700b38fcb7dfe681249395cb3bfa8fc4ba551273c3232b843986b4f2f43c5e",
+      "original_bytes": 262,
+      "delivered_sha256": "0e7155a906a9192cdeb97fd802900b8739461485201bd4c336636b231eaa51eb",
+      "delivered_bytes": 190,
+      "operation": "utf8-path-replacement",
+      "placeholders": ["<PROJECT_ROOT>"]
+    },
+    {
+      "path": "evidence/import-production-check.log",
+      "original_sha256": "6e9b8c5d5636419f890f9c6c468064de8c9dd5a0be769461c3735cde82b03452",
+      "original_bytes": 262,
+      "delivered_sha256": "e6879e1a734f8fa766b4d3ae1267f3f307cdd2f673af297e71b4554dbd215284",
+      "delivered_bytes": 190,
+      "operation": "utf8-path-replacement",
+      "placeholders": ["<PROJECT_ROOT>"]
+    },
+    {
+      "path": "evidence/import-recovery-tests.log",
+      "original_sha256": "6087e885d95fc02739f06d2f2765ce63542ee1f5aaef980dd843a0bc86984e7f",
+      "original_bytes": 2873,
+      "delivered_sha256": "c6d93692ea48309e948e452ce30355f7736dd94d899c0a959efb5b380848941f",
+      "delivered_bytes": 2837,
+      "operation": "utf8-path-replacement",
+      "placeholders": ["<PROJECT_ROOT>"]
+    },
+    {
+      "path": "evidence/linux-sysroot/host-baseline.log",
+      "original_sha256": "0aaf4dd81548e17b1355e1d0e2b8da1dfcf7acb6ab8093eaeded4c6e6dfdb9d6",
+      "original_bytes": 1486,
+      "delivered_sha256": "b00cda7e64e59c845b22d3717c2ea1d273565dad00e20a6954353e128c93fb0f",
+      "delivered_bytes": 1487,
+      "operation": "utf8-path-replacement",
+      "placeholders": ["<BUILD_HOME>"]
+    },
+    {
+      "path": "evidence/linux-sysroot/native-link-smoke.log",
+      "original_sha256": "4ce3049fa955681e5be87038880c93a6bd08ed580fc7a51f9d5d61173c1848a5",
+      "original_bytes": 28704,
+      "delivered_sha256": "b1620e153b43658cd5927cdd356ea22fadd9199a8f4de90148294d10a3a93cc6",
+      "delivered_bytes": 25988,
+      "operation": "utf8-path-replacement",
+      "placeholders": ["<BUILD_WORKSPACE>"]
+    },
+    {
+      "path": "evidence/linux-sysroot/partial-link-diagnostics.log",
+      "original_sha256": "a1387e94076a2463251b0f3ea16b0ea3135d858f4dac72ca5654dda3935b8ad1",
+      "original_bytes": 81926,
+      "delivered_sha256": "7adcbe5807072dd5639b65458b4625f60a19291790a5ecd4973e3c0f8f5fb855",
+      "delivered_bytes": 74912,
+      "operation": "utf8-path-replacement",
+      "placeholders": ["<BUILD_WORKSPACE>"]
+    },
+    {
+      "path": "evidence/linux-sysroot/webkit-helper-layout.log",
+      "original_sha256": "4cb218474e284b49070ecbc8d6a07fcb94225c989a8e94bc47fa7c1419ae3f29",
+      "original_bytes": 77868,
+      "delivered_sha256": "1b755474d018abc85e82453d43a06d25ff26cc71da4f5c2da87b6f2b50251867",
+      "delivered_bytes": 70812,
+      "operation": "utf8-path-replacement",
+      "placeholders": ["<BUILD_WORKSPACE>"]
+    },
+    {
+      "path": "evidence/mingw-resource/current-download-command.json",
+      "original_sha256": "4a26c8b6e8c67ec308c0b7b47ad5474bc6088c4b65c15be0c9bd5854bbf94f6e",
+      "original_bytes": 426,
+      "delivered_sha256": "82493d48300bd5ac00753b1c7bf092655908813fcb6c55804d54f978aa46d85c",
+      "delivered_bytes": 412,
+      "operation": "utf8-path-replacement",
+      "placeholders": ["<BUILD_WORKSPACE>"]
+    },
+    {
+      "path": "evidence/mingw-resource/metadata.json",
+      "original_sha256": "c4ab5102fdbcb93d40ec82f3e76341089d412efc6d7f891d6c5f3e99cac9e111",
+      "original_bytes": 742,
+      "delivered_sha256": "e1a0db8e75e3dbb7eaabb1c4a648d8f81ff01df538c2ca606afe61b933c8b549",
+      "delivered_bytes": 706,
+      "operation": "utf8-path-replacement",
+      "placeholders": ["<PROJECT_ROOT>"]
+    },
+    {
+      "path": "evidence/mingw-resource/prepare.log",
+      "original_sha256": "f42710aac6051e62ba5f038c49e9c06cc98e653a54e10299a7ea5492d589f350",
+      "original_bytes": 1162,
+      "delivered_sha256": "717258cbf092fc81ce424de078137d40bf4ef3218e12f626ce6fc8fc537c8b9f",
+      "delivered_bytes": 1148,
+      "operation": "utf8-path-replacement",
+      "placeholders": ["<BUILD_WORKSPACE>"]
+    },
+    {
+      "path": "evidence/mingw-resource/resource-smoke.log",
+      "original_sha256": "135167d21b470e6bb59bd943501e4ea132c9b71569e7867c08cc0e074a931bba",
+      "original_bytes": 1708,
+      "delivered_sha256": "e9ddba75c073cb98215dfb2d7d192eced13ef3eb639137fe0697ffbc21d05fde",
+      "delivered_bytes": 1610,
+      "operation": "utf8-path-replacement",
+      "placeholders": ["<BUILD_WORKSPACE>"]
+    },
+    {
+      "path": "evidence/mingw-resource/toolchain-probe.log",
+      "original_sha256": "57ac6b60bd8e4dc88797950125189372ddf82828253a45d9337f509e481f9f7a",
+      "original_bytes": 4595,
+      "delivered_sha256": "da174a31e555483b05401328abf1c1e55fd2442551837f6ff5f11e21b5011ff5",
+      "delivered_bytes": 4371,
+      "operation": "utf8-path-replacement",
+      "placeholders": ["<BUILD_WORKSPACE>"]
+    },
+    {
+      "path": "evidence/native-boundary-lint.log",
+      "original_sha256": "248870cfa319e52b60f52a5c2953b92c3c536be630b4abcdf4dca551aba4e1a3",
+      "original_bytes": 684,
+      "delivered_sha256": "8713a19f598a278f074737388a2c2032528b2b8bb28d7fd9031faa74346b0cad",
+      "delivered_bytes": 576,
+      "operation": "utf8-path-replacement",
+      "placeholders": ["<PROJECT_ROOT>"]
+    },
+    {
+      "path": "evidence/native-debug-launch-attempt.log",
+      "original_sha256": "083346b8b33c11cd1ce5fd6ff20a48d4c55cc80242eb26d0792af543dca7e36b",
+      "original_bytes": 1029,
+      "delivered_sha256": "912d6d8268a926f4ad7128a4dcf62576d3fbc027437064ca7276808c8f64585a",
+      "delivered_bytes": 1001,
+      "operation": "utf8-path-replacement",
+      "placeholders": ["<BUILD_WORKSPACE>"]
+    },
+    {
+      "path": "evidence/native-debug-link.log",
+      "original_sha256": "84e99644c49de6b51fdeea80e5e3e6d6e39b544d415e96b044159ebdd4408518",
+      "original_bytes": 4288,
+      "delivered_sha256": "44df9099b8bc41b5a99a7100215d75ecabdfd35ea3dc222338fad69e329232dc",
+      "delivered_bytes": 4180,
+      "operation": "utf8-path-replacement",
+      "placeholders": ["<PROJECT_ROOT>"]
+    },
+    {
+      "path": "evidence/native-first-check.log",
+      "original_sha256": "1423c2f9141e2fd4b79838ad4375804d6290028bb9569da4659b6c8c9a953583",
+      "original_bytes": 256,
+      "delivered_sha256": "d8721e1098cb94b4494dbb15e22234737f2be94c166eef0cff10f91f712e2c51",
+      "delivered_bytes": 220,
+      "operation": "utf8-path-replacement",
+      "placeholders": ["<PROJECT_ROOT>"]
+    },
+    {
+      "path": "evidence/native-glib-patched-final.log",
+      "original_sha256": "31622b34a03d671a10359e9dc8d81fa26f0697c67dbb0e944a08baefafca68a7",
+      "original_bytes": 68993,
+      "delivered_sha256": "9c36c4d72d26262ca7269555fd4e99025aa194d718fa729bba2d5d773236c345",
+      "delivered_bytes": 68741,
+      "operation": "utf8-path-replacement",
+      "placeholders": ["<PROJECT_ROOT>"]
+    },
+    {
+      "path": "evidence/native-headless-first-compile.log",
+      "original_sha256": "15496265fe0e86e0ad7e0191be3c9efa690e38100c3c705376a292eab8e5f92b",
+      "original_bytes": 451,
+      "delivered_sha256": "5ed64eb7fc2d31991ef79f426f0d1d54bcebc08055339a6a874837ac057d8e7f",
+      "delivered_bytes": 343,
+      "operation": "utf8-path-replacement",
+      "placeholders": ["<PROJECT_ROOT>"]
+    },
+    {
+      "path": "evidence/native-updated-lock-check.log",
+      "original_sha256": "e9202e3e2e37172c2703d11f685088c73d31f1b4a098805040f7a56745d2bbb4",
+      "original_bytes": 8879,
+      "delivered_sha256": "9beb1407d8b2c4fe657cbc264e73e102e4a58cf6d6ca1912d11bd098b6bdb2d8",
+      "delivered_bytes": 8771,
+      "operation": "utf8-path-replacement",
+      "placeholders": ["<PROJECT_ROOT>"]
+    },
+    {
+      "path": "evidence/rust-dependency-audit/audit.txt",
+      "original_sha256": "88fcdbf4065545aae35556b0012a303358161793b3d26734f0ae2d4c2431272b",
+      "original_bytes": 709,
+      "delivered_sha256": "33cf3ebbc585e01218be152e1ca13aac39617f507dd1488edc26ec7439fa54d8",
+      "delivered_bytes": 695,
+      "operation": "utf8-path-replacement",
+      "placeholders": ["<BUILD_WORKSPACE>"]
+    },
+    {
+      "path": "evidence/rust-dependency-audit/glib-inverse-tree.txt",
+      "original_sha256": "8030c9f6385b43f8a10e05e3cf28b2e59c4715828038fb75a75c32d63e6c4f1d",
+      "original_bytes": 2419,
+      "delivered_sha256": "984351174a916ea379567ff67a751cc00f975099da8cdf216f20f86631764826",
+      "delivered_bytes": 2311,
+      "operation": "utf8-path-replacement",
+      "placeholders": ["<PROJECT_ROOT>"]
+    },
+    {
+      "path": "evidence/rust-dependency-audit/glib-lock-update.log",
+      "original_sha256": "72368a521ab5e7f494e2c887fdc31b531ac228f098ec574a76f8fb4d93a724ec",
+      "original_bytes": 186,
+      "delivered_sha256": "469c3d65b12451bf8a009343a9693d2edf30beda824599f86306aa67cb368471",
+      "delivered_bytes": 150,
+      "operation": "utf8-path-replacement",
+      "placeholders": ["<PROJECT_ROOT>"]
+    },
+    {
+      "path": "evidence/rust-dependency-audit/glib-release-locked-recheck.log",
+      "original_sha256": "06399b690bd92064f298e79223e4cd3c50dcf180e0972b0f0103755c2b99a3cc",
+      "original_bytes": 25977,
+      "delivered_sha256": "ffa9c86a632c5510c5a57219e3956951d8f8a19c1ce17dded11b35589053d706",
+      "delivered_bytes": 25963,
+      "operation": "utf8-path-replacement",
+      "placeholders": ["<BUILD_WORKSPACE>"]
+    },
+    {
+      "path": "evidence/rust-dependency-audit/glib-release-offline-attempt.log",
+      "original_sha256": "b267b4df06f3d03f217dbdd91140c056f1572f7e79e293010c5fea93067fb8b9",
+      "original_bytes": 353,
+      "delivered_sha256": "d5b2712334315d2a4a0897b9a15b8155a94102c7ba3c829ae2811a4aa799c957",
+      "delivered_bytes": 317,
+      "operation": "utf8-path-replacement",
+      "placeholders": ["<PROJECT_ROOT>"]
+    },
+    {
+      "path": "evidence/rust-dependency-audit/glib-release-regression.log",
+      "original_sha256": "17f4badfb754879e941cac3e73d0f01e14e78b70aa8e7d209c471e4e0f855b45",
+      "original_bytes": 30185,
+      "delivered_sha256": "4c0317d7889d083adfa120c9c17f9a7c50dfcc01378bb81c1b48c567d31154b4",
+      "delivered_bytes": 30135,
+      "operation": "utf8-path-replacement",
+      "placeholders": ["<BUILD_WORKSPACE>", "<PROJECT_ROOT>"]
+    },
+    {
+      "path": "evidence/rust-dependency-audit/keepass-production-features.txt",
+      "original_sha256": "b718b8e9af3f57da0ac3d18962a737395b57e519926b5b257cc03ebbb8eb5eb4",
+      "original_bytes": 291,
+      "delivered_sha256": "69cd645430c23cd0d1553b942f129a9f112330becfa8361739b861675ba968d9",
+      "delivered_bytes": 219,
+      "operation": "utf8-path-replacement",
+      "placeholders": ["<PROJECT_ROOT>"]
+    },
+    {
+      "path": "evidence/rust-dependency-audit/proc-macro-error-inverse-tree.txt",
+      "original_sha256": "115accbf22873fc3d25d49ac6df7f367bdca3f31189d11ba0747a48163694f86",
+      "original_bytes": 3145,
+      "delivered_sha256": "2c54b5c3b5697474734ea9a14a51b3483ee5cce43b7cd763dcafe6ee65ff6df2",
+      "delivered_bytes": 3037,
+      "operation": "utf8-path-replacement",
+      "placeholders": ["<PROJECT_ROOT>"]
+    },
+    {
+      "path": "evidence/rust-dependency-audit/production-headless-tree.txt",
+      "original_sha256": "997a64c8e432ec8adeac917943e075eb80a407923697d398a98be0205380066f",
+      "original_bytes": 3812,
+      "delivered_sha256": "20e0fdbb2e0a874b3af4e309131a35e00080d0d567540969a1f2dbad37ffea0e",
+      "delivered_bytes": 3668,
+      "operation": "utf8-path-replacement",
+      "placeholders": ["<PROJECT_ROOT>"]
+    },
+    {
+      "path": "evidence/rust-dependency-audit/production-linux-tree.txt",
+      "original_sha256": "afd6ed66d90942657e0721fe324fc2b2a246ddf711872a39631527442f59bef7",
+      "original_bytes": 23333,
+      "delivered_sha256": "c13418192d51d461afb390f8db81593f2aac1945e2b3c7b2f7bf2e1ef1006d7d",
+      "delivered_bytes": 23189,
+      "operation": "utf8-path-replacement",
+      "placeholders": ["<PROJECT_ROOT>"]
+    },
+    {
+      "path": "evidence/rust-dependency-audit/production-windows-tree.txt",
+      "original_sha256": "61a9ca2f4f25d89ebac272d60e159fe591ec707a963498ae0317797c0d1cfb1c",
+      "original_bytes": 19153,
+      "delivered_sha256": "6b1988083c9afaa8d1cc408362e1a296b835fb2b735ccb055e345238e26c7c18",
+      "delivered_bytes": 19009,
+      "operation": "utf8-path-replacement",
+      "placeholders": ["<PROJECT_ROOT>"]
+    },
+    {
+      "path": "evidence/rust-dependency-audit/run.log",
+      "original_sha256": "bfbc14a7185f79139dea21e8e4e3cd5f79e1d155b56afa5cd4f1ff10db8585ac",
+      "original_bytes": 366,
+      "delivered_sha256": "0c369eadd0f51d75ba840b869ff24cdadd660e236e72da2ea7e29b69154466bd",
+      "delivered_bytes": 352,
+      "operation": "utf8-path-replacement",
+      "placeholders": ["<BUILD_WORKSPACE>"]
+    },
+    {
+      "path": "evidence/rust-dependency-audit/tool-install.log",
+      "original_sha256": "483204c651614b35f15f1b7804372d86b4158b186c2393081e29b16a5aa9b0a1",
+      "original_bytes": 21924,
+      "delivered_sha256": "864ab636ba4e01ee2784d6e576f093d8b28d3457a84a7bcc4a4b86339935c5cf",
+      "delivered_bytes": 21896,
+      "operation": "utf8-path-replacement",
+      "placeholders": ["<BUILD_WORKSPACE>"]
+    },
+    {
+      "path": "evidence/rust-dependency-audit/upstream-patches/applied-glib.diff",
+      "original_sha256": "ceca8e50ad1d6bc5eb6f3ec584b1ac49f224010eb7f4c6e7bfea76b296f6cc42",
+      "original_bytes": 805,
+      "delivered_sha256": "e94b3caaca7866feb6b15da344417c13fffb286505be1c9372b1314199b0dcab",
+      "delivered_bytes": 791,
+      "operation": "utf8-path-replacement",
+      "placeholders": ["<BUILD_WORKSPACE>"]
+    },
+    {
+      "path": "evidence/rust-dependency-audit/usage-boundaries.log",
+      "original_sha256": "a975ebba4b91702c24da3e6154aa8a8e9beb143c02f62816f4fa030f4f92c636",
+      "original_bytes": 4187,
+      "delivered_sha256": "4762d9bd0a97610aa6ba20720ac22030b4ea784629f23cffa9f0ad128f131920",
+      "delivered_bytes": 4173,
+      "operation": "utf8-path-replacement",
+      "placeholders": ["<BUILD_WORKSPACE>"]
+    },
+    {
+      "path": "evidence/rust-dependency-audit/workspace-all-features-tree.txt",
+      "original_sha256": "8daed958ed796edd5b2525bc0f6a8f1ed2d956861edf11c169c3072bdcecc357",
+      "original_bytes": 32106,
+      "delivered_sha256": "1a06c1ffa65c11aaee58e1800617f7f54600aeefbeaca840635d3eab33630e76",
+      "delivered_bytes": 31926,
+      "operation": "utf8-path-replacement",
+      "placeholders": ["<PROJECT_ROOT>"]
+    },
+    {
+      "path": "evidence/rust-dependency-audit/workspace-headless-tree.txt",
+      "original_sha256": "faf676fdd23df42bc663feeea03db6fd1d6f8730880ee41d05b9650438d32f91",
+      "original_bytes": 3923,
+      "delivered_sha256": "b0e6d09a1afbe7d160a9e50d8cc49ce2e6d91d189e0e7f66957405a89a271d9a",
+      "delivered_bytes": 3743,
+      "operation": "utf8-path-replacement",
+      "placeholders": ["<PROJECT_ROOT>"]
+    },
+    {
+      "path": "evidence/rust-dependency-audit/workspace-linux-desktop-tree.txt",
+      "original_sha256": "2382b64dc67344bdd2582c1e9f559585a14a1c2ec44d1f5202b1a037153de728",
+      "original_bytes": 23444,
+      "delivered_sha256": "30e2ed3b0b2aca29f427ad77d2962b30923011d99ea41f2331d580d57a6852bd",
+      "delivered_bytes": 23264,
+      "operation": "utf8-path-replacement",
+      "placeholders": ["<PROJECT_ROOT>"]
+    },
+    {
+      "path": "evidence/rust-dependency-audit/workspace-metadata-post-backport.json",
+      "original_sha256": "68f07f19c233f86c982910f2328886ea3e4ff44515d7bf8cbc9dc32f7b7b30f2",
+      "original_bytes": 2702351,
+      "delivered_sha256": "26424369b550a280ecea64d7700d96d1448a8fea3b203dfbb57cd6cad2adf504",
+      "delivered_bytes": 2661485,
+      "operation": "utf8-path-replacement",
+      "placeholders": ["<BUILD_TEMP>", "<BUILD_WORKSPACE>", "<PROJECT_ROOT>"]
+    },
+    {
+      "path": "evidence/rust-dependency-audit/workspace-metadata.json",
+      "original_sha256": "b9235862605e04a3bd6728188195741444d1e97dca55b01f8a53438791c1776a",
+      "original_bytes": 2702624,
+      "delivered_sha256": "eb692f0c3a41cf21557d13de063296e53532dd18ed17da6a12f39a8920ef5292",
+      "delivered_bytes": 2662936,
+      "operation": "utf8-path-replacement",
+      "placeholders": ["<BUILD_TEMP>", "<BUILD_WORKSPACE>", "<PROJECT_ROOT>"]
+    },
+    {
+      "path": "evidence/rust-dependency-audit/workspace-windows-desktop-tree.txt",
+      "original_sha256": "e740d5d6215b48e00e7ead6d0818d389c154b3c6610a07966de6dd31e50917f3",
+      "original_bytes": 19264,
+      "delivered_sha256": "4cc90508d7e85234b257565171b56f17704d803c4edd328aa149de66a366ca46",
+      "delivered_bytes": 19084,
+      "operation": "utf8-path-replacement",
+      "placeholders": ["<PROJECT_ROOT>"]
+    },
+    {
+      "path": "evidence/rust-toolchain-install.log",
+      "original_sha256": "a01fdc9d592aa2ed08c401537db381a0e1f1326f1909e50508a5414b9c65b09d",
+      "original_bytes": 1676,
+      "delivered_sha256": "1a1149287f37feef4270178556b4665b7e62b166fbd6b39144b6ee27910f766b",
+      "delivered_bytes": 1634,
+      "operation": "utf8-path-replacement",
+      "placeholders": ["<BUILD_WORKSPACE>"]
+    },
+    {
+      "path": "evidence/service-real-json-tests.log",
+      "original_sha256": "ea8792fb73903344376087ed01a29149cc9d4d74a5a93855be3660ab34179507",
+      "original_bytes": 1069,
+      "delivered_sha256": "ee8ffd059331eb39efce977a988b3e4b9891300abfff08a4ae0168ec694db2f4",
+      "delivered_bytes": 961,
+      "operation": "utf8-path-replacement",
+      "placeholders": ["<PROJECT_ROOT>"]
+    },
+    {
+      "path": "evidence/session-boundary-review/baseline-tests.log",
+      "original_sha256": "2c0eed6e301c615ee53bd91934d7133b61ecd2d4bc04b01b156578b0ac7e5929",
+      "original_bytes": 2913,
+      "delivered_sha256": "da52c22394b562de86959ef9060afdaf2dd9ed8edc5e07e9bb6a03d50c165a8c",
+      "delivered_bytes": 2841,
+      "operation": "utf8-path-replacement",
+      "placeholders": ["<PROJECT_ROOT>"]
+    },
+    {
+      "path": "evidence/session-boundary-review/final-headless-suite.log",
+      "original_sha256": "5ab824c283eb3c25c636fedce09c98a898521fb7a4b156f2090dfb0225eb3077",
+      "original_bytes": 11160,
+      "delivered_sha256": "43ab0d93817f4b1f3dfc477b9eede98631d20e72353be5982a6979df9c3bc4fe",
+      "delivered_bytes": 11052,
+      "operation": "utf8-path-replacement",
+      "placeholders": ["<PROJECT_ROOT>"]
+    },
+    {
+      "path": "evidence/session-boundary-review/final-service-suite.log",
+      "original_sha256": "4a468de8ee771a09d90757397253c7dfa7f5100146c3a3690e2341069016f1f2",
+      "original_bytes": 4073,
+      "delivered_sha256": "6eb0d9a6ad61750a38c04a03fecbc966cbb5b33f4602b6fb1a76111c4e213359",
+      "delivered_bytes": 3929,
+      "operation": "utf8-path-replacement",
+      "placeholders": ["<PROJECT_ROOT>"]
+    },
+    {
+      "path": "evidence/session-boundary-review/fixed-tests.log",
+      "original_sha256": "bf4af34756e78e602d328455d5630d1a828a25e479a98677cb226352ad3daa63",
+      "original_bytes": 1317,
+      "delivered_sha256": "e1005182f27ed53bd345139783c9129b32f661a873caeee7f085718a6987ea3f",
+      "delivered_bytes": 1245,
+      "operation": "utf8-path-replacement",
+      "placeholders": ["<PROJECT_ROOT>"]
+    },
+    {
+      "path": "evidence/session-boundary-review/native-final-embedded-build.log",
+      "original_sha256": "dfaddc2b3a8878ce681c1a74e798293bc7eff949ed1f194294ec9c682731a60d",
+      "original_bytes": 1766,
+      "delivered_sha256": "b73870c6b14d4d34fdccc6cf342620d94ffacce995c45b51e555820be609edb3",
+      "delivered_bytes": 1586,
+      "operation": "utf8-path-replacement",
+      "placeholders": ["<PROJECT_ROOT>"]
+    },
+    {
+      "path": "evidence/session-boundary-review/windows-final-check.log",
+      "original_sha256": "237e759807b4ab9cdcfedd51417cfbe85a7099c90246ed4177187b273b24547b",
+      "original_bytes": 317,
+      "delivered_sha256": "0087b98f6ed897960473eedb3ee4a86ef1dcfa1f166a9596dcfe32620e1e48c2",
+      "delivered_bytes": 245,
+      "operation": "utf8-path-replacement",
+      "placeholders": ["<PROJECT_ROOT>"]
+    },
+    {
+      "path": "evidence/source-delivery/empty-directory-fix/original-review-failure.log",
+      "original_sha256": "8684f4c2fd289a15868b2941c8a505adf3eb014cc40b752bbe78ca4e7416bd20",
+      "original_bytes": 554,
+      "delivered_sha256": "c9220bf112cf266401149dfdb4d7479ff4348b42c2f2da4844b9e0fe53d41bf4",
+      "delivered_bytes": 482,
+      "operation": "utf8-path-replacement",
+      "placeholders": ["<PROJECT_ROOT>"]
+    },
+    {
+      "path": "evidence/source-delivery/empty-directory-fix/original-unpacked-failure.log",
+      "original_sha256": "c87ec70f668dbbac69cbe02c626e67938d8d03e963dc13a9458c7f0e757fb4bb",
+      "original_bytes": 121,
+      "delivered_sha256": "9e8a5df6525547b373cc58118e6c91797d0ecd50bc0756b97455d372b9109446",
+      "delivered_bytes": 129,
+      "operation": "utf8-path-replacement",
+      "placeholders": ["<BUILD_TEMP>"]
+    },
+    {
+      "path": "evidence/stdio-driver-build.log",
+      "original_sha256": "eafca3dbe6699181518f41d861122d0832d595545aea0415acacf62157d69216",
+      "original_bytes": 418,
+      "delivered_sha256": "4f8a14cb9d791892abc3bb26c0384d8538ecf1411e4cbb934d4b476dbee92a1d",
+      "delivered_bytes": 310,
+      "operation": "utf8-path-replacement",
+      "placeholders": ["<PROJECT_ROOT>"]
+    },
+    {
+      "path": "evidence/stdio-driver-clippy.log",
+      "original_sha256": "b201dd8d3b781c5eef89f3a3e95a247815183f6011a61b828e8211e096db9c6c",
+      "original_bytes": 265,
+      "delivered_sha256": "f94629df1bdfcc488a9ef2becb317cadfd7cb0076b40ae84dcfa249ffda4c264",
+      "delivered_bytes": 193,
+      "operation": "utf8-path-replacement",
+      "placeholders": ["<PROJECT_ROOT>"]
+    },
+    {
+      "path": "evidence/storage-tests-linux.txt",
+      "original_sha256": "d5a7132daefbee92e69ab292aa45f7112128f0a31bf62c301152322dd20736b2",
+      "original_bytes": 2731,
+      "delivered_sha256": "1024f5a532776c7cd46ae9835d4e7aeb26d58e8f9cfbebdce7a7c30504504bc6",
+      "delivered_bytes": 2695,
+      "operation": "utf8-path-replacement",
+      "placeholders": ["<PROJECT_ROOT>"]
+    },
+    {
+      "path": "evidence/tauri-cli-embedded-build.log",
+      "original_sha256": "c3d1e9bae12d73a6bac2194e7a3d60687292e01d4982dff8003d6bfe3b5d0190",
+      "original_bytes": 1491,
+      "delivered_sha256": "c3c976c1cecbe566490e4fe2dd6c0d36356f348c7cb1de452227450e69a7b411",
+      "delivered_bytes": 1419,
+      "operation": "utf8-path-replacement",
+      "placeholders": ["<PROJECT_ROOT>"]
+    },
+    {
+      "path": "evidence/ui-accessible-labels-tests.log",
+      "original_sha256": "e475aa12c6d5e79ad38596cb8b25cc830ec8245822b7439a9c8c23a418d93591",
+      "original_bytes": 85457,
+      "delivered_sha256": "9a52f19891b4276781d27ac0948f5fcc7b7522778e7f3a715a0051b4a10577c5",
+      "delivered_bytes": 85421,
+      "operation": "utf8-path-replacement",
+      "placeholders": ["<PROJECT_ROOT>"]
+    },
+    {
+      "path": "evidence/ui-contract-freeze-check.log",
+      "original_sha256": "aff6bd6bc31f28d11c0aeaf2c2a379cb250815d4050de2568a2d8c07639cb33b",
+      "original_bytes": 1552,
+      "delivered_sha256": "ce51f12b6fb383c027cf383bac4ceceec163d61f4982c40dd10d8fa23d337bf6",
+      "delivered_bytes": 1516,
+      "operation": "utf8-path-replacement",
+      "placeholders": ["<PROJECT_ROOT>"]
+    },
+    {
+      "path": "evidence/ui-final-check.log",
+      "original_sha256": "15e6b0194fd5eeab63b247252c50d39ba3fd7c271849847d36e8032786ae8b32",
+      "original_bytes": 1614,
+      "delivered_sha256": "8778309ca0d6b423e574a760ca2a97f755cc58874d6d37cb4e14eedf25085e37",
+      "delivered_bytes": 1578,
+      "operation": "utf8-path-replacement",
+      "placeholders": ["<PROJECT_ROOT>"]
+    },
+    {
+      "path": "evidence/ui-final-verified.log",
+      "original_sha256": "89ca8183831159c0b3011f9ace6e6741186935170543ec2e7d4a7aec4eb39a66",
+      "original_bytes": 1552,
+      "delivered_sha256": "78d0c5b0f8dfb6f591a3f4ad5aeaa92da703f84fcd104ee2effcf2ae1bce0429",
+      "delivered_bytes": 1516,
+      "operation": "utf8-path-replacement",
+      "placeholders": ["<PROJECT_ROOT>"]
+    },
+    {
+      "path": "evidence/ui-final-with-native-glue.log",
+      "original_sha256": "50168f743f437ad66cb309041ad56f689b4c2d982d8d02c35876aeddae43be34",
+      "original_bytes": 1552,
+      "delivered_sha256": "aa807cab928a1c51abb393d1c86a09bd3d60822717576a41c388faadbafbb67c",
+      "delivered_bytes": 1516,
+      "operation": "utf8-path-replacement",
+      "placeholders": ["<PROJECT_ROOT>"]
+    },
+    {
+      "path": "evidence/ui-first-full-tests.log",
+      "original_sha256": "07e790617cfde8a97352a84235525a17a29fe1ab0fe01e96189b862501499844",
+      "original_bytes": 329746,
+      "delivered_sha256": "e3c4ed22381f936353e35e40ab6f844e0d2d08f3e31151b75866f4021ac2e8b1",
+      "delivered_bytes": 329710,
+      "operation": "utf8-path-replacement",
+      "placeholders": ["<PROJECT_ROOT>"]
+    },
+    {
+      "path": "evidence/ui-freeze-check.log",
+      "original_sha256": "01383f112bdd135e5006b19f5ffcbcf58b973387b950117140c6d93ce5f6c1e2",
+      "original_bytes": 1552,
+      "delivered_sha256": "5bffcd7214c68c702dbc36a53aa9c164382b18ade1be2fbca225ec17365c8407",
+      "delivered_bytes": 1516,
+      "operation": "utf8-path-replacement",
+      "placeholders": ["<PROJECT_ROOT>"]
+    },
+    {
+      "path": "evidence/ui-new-full-check.log",
+      "original_sha256": "e35e46b4e7121e1ae6bf019e4633f0b1625fe22bcb6b373dfffdf0a328fd3d4a",
+      "original_bytes": 9213,
+      "delivered_sha256": "4db4ba365a1422b4be1e1e030198320fb8658f52564f7e68829cd09eebfe460b",
+      "delivered_bytes": 9177,
+      "operation": "utf8-path-replacement",
+      "placeholders": ["<PROJECT_ROOT>"]
+    },
+    {
+      "path": "evidence/ui-playwright-attempt.log",
+      "original_sha256": "9f8f7533b442d53ce179ccf3715563d439d51613c1df10b7b6ed3589a19893a4",
+      "original_bytes": 23002,
+      "delivered_sha256": "c27c81e9c23d277151d33c844540a4a94ff88463eed152558f6200b6b6cddf77",
+      "delivered_bytes": 23066,
+      "operation": "utf8-path-replacement",
+      "placeholders": ["<BUILD_TEMP>"]
+    },
+    {
+      "path": "evidence/ui-real-rust-after-boundary-fixes.log",
+      "original_sha256": "4ff0790871c4071209d2ad05aaea464bc9c1074373afdd0b5d3fbc88fe030cf7",
+      "original_bytes": 1080,
+      "delivered_sha256": "ba9977eee51aa576f03580281231df829bed7fc7a3c975dc18c8240587b47e98",
+      "delivered_bytes": 1044,
+      "operation": "utf8-path-replacement",
+      "placeholders": ["<PROJECT_ROOT>"]
+    },
+    {
+      "path": "evidence/ui-real-rust-final-reviewed.log",
+      "original_sha256": "2d96655bac9cdda36ff1b076ee289828132de555ac3656ddd005a85f10ce84cd",
+      "original_bytes": 724,
+      "delivered_sha256": "396d52676fc89b07130e52ab450b1f2bbc8fefa018dbf47131c0126c6ab577cd",
+      "delivered_bytes": 688,
+      "operation": "utf8-path-replacement",
+      "placeholders": ["<PROJECT_ROOT>"]
+    },
+    {
+      "path": "evidence/ui-real-rust-first.log",
+      "original_sha256": "688254576afb7ca9fdac4af53fa11f4e4bdc7e0583f29a88b924698083ec9880",
+      "original_bytes": 10546,
+      "delivered_sha256": "a6cbd11d52550be221e0ad1f5264ff6a1bebaaf28689cc65fdcc9c2929a0358d",
+      "delivered_bytes": 10510,
+      "operation": "utf8-path-replacement",
+      "placeholders": ["<PROJECT_ROOT>"]
+    },
+    {
+      "path": "evidence/ui-real-rust-isolated.log",
+      "original_sha256": "9dc45c910daa7ceb6b78dda412c0c1df3f8d951350c1ff3a7752f7c35014cf1a",
+      "original_bytes": 905,
+      "delivered_sha256": "3403649f6b0893f24bd78f6d93a3f16a7666a5f06cd529c8ba2fbda46ecd0e0b",
+      "delivered_bytes": 869,
+      "operation": "utf8-path-replacement",
+      "placeholders": ["<PROJECT_ROOT>"]
+    },
+    {
+      "path": "evidence/ui-session-first-tests.log",
+      "original_sha256": "6b68039c67be4f254be7f54c4f1f0f111ca30f65bde944be6f48baa456498f21",
+      "original_bytes": 3074,
+      "delivered_sha256": "11649bf3dfc02d0b9dee900ad7c7d10a77eafe121d43726d67fc49f2ff8bfa19",
+      "delivered_bytes": 3038,
+      "operation": "utf8-path-replacement",
+      "placeholders": ["<PROJECT_ROOT>"]
+    },
+    {
+      "path": "evidence/ui-verified-check.log",
+      "original_sha256": "c2d77891e33afd14c83add01453b280627f398c2613483743eed4e5dcb18c7fe",
+      "original_bytes": 1651,
+      "delivered_sha256": "9bbe749d89e44c16a6744d60d4c3ee2961f9bb83c0e12e0b99b1d60ba3617bae",
+      "delivered_bytes": 1615,
+      "operation": "utf8-path-replacement",
+      "placeholders": ["<PROJECT_ROOT>"]
+    },
+    {
+      "path": "evidence/vendor-keepass/CLIPPY_RESULTS.txt",
+      "original_sha256": "0e209c8d221291766a32f219e1060aa0788048c5e4862ec5361677edf2bd8911",
+      "original_bytes": 2569,
+      "delivered_sha256": "feb19115d98c705dde6adddf26ce6dee90cf75fc5af87fe94d6b95fb02b9e2d3",
+      "delivered_bytes": 2533,
+      "operation": "utf8-path-replacement",
+      "placeholders": ["<PROJECT_ROOT>"]
+    },
+    {
+      "path": "evidence/vendor-keepass/TEST_RESULTS.txt",
+      "original_sha256": "ace16d09e4af42fd034ba6f13ea1deb1bef727a774b1ca9feb047ada1dc6a7a8",
+      "original_bytes": 11872,
+      "delivered_sha256": "16824a86dd4625418f7adcabf39c59f93440b7f3729252544d3bfa60a0182ead",
+      "delivered_bytes": 11800,
+      "operation": "utf8-path-replacement",
+      "placeholders": ["<PROJECT_ROOT>"]
+    },
+    {
+      "path": "evidence/windows-cargo-check-with-mingw.log",
+      "original_sha256": "2e5bfaaf76f4ed72094cc2b9f58fd6ac4c42e01c5123a837deb4758953ae598f",
+      "original_bytes": 637,
+      "delivered_sha256": "d033cf95c31f352f12accf12c3af3f08d48620297d01a0be8235553266f7a1af",
+      "delivered_bytes": 551,
+      "operation": "utf8-path-replacement",
+      "placeholders": ["<BUILD_WORKSPACE>", "<PROJECT_ROOT>"]
+    },
+    {
+      "path": "evidence/windows-cargo-check.log",
+      "original_sha256": "f5d096e86138736c91aee6bae2c9de26b180eb280952c006c6ca4ae89591ca6e",
+      "original_bytes": 8701,
+      "delivered_sha256": "1d1839a5ec3d7d7c62e2a20cec4ebd2898ccd6c97864974faebec6b367eab109",
+      "delivered_bytes": 8435,
+      "operation": "utf8-path-replacement",
+      "placeholders": ["<BUILD_WORKSPACE>", "<PROJECT_ROOT>"]
+    },
+    {
+      "path": "evidence/windows-privacy-module-check.log",
+      "original_sha256": "b307be18b2c98b08c51f165af543fcafa1ed67fcd12d702609f071293a5c897b",
+      "original_bytes": 944,
+      "delivered_sha256": "371822ac5d7602dabe14b8ebcf85772892d971f45d3e466327139ea9b80ae758",
+      "delivered_bytes": 952,
+      "operation": "utf8-path-replacement",
+      "placeholders": ["<BUILD_TEMP>"]
+    },
+    {
+      "path": "evidence/windows-reviewed-final-check.log",
+      "original_sha256": "a0aa36fb5f186932519fb4845190a06cd6ee5813269ad6cdd9469e3ebf5a0283",
+      "original_bytes": 160,
+      "delivered_sha256": "5d6ee660a7f17a4d5eb76e23fe4513d4bcefc4b03e94c37a113385463abfd0f0",
+      "delivered_bytes": 124,
+      "operation": "utf8-path-replacement",
+      "placeholders": ["<PROJECT_ROOT>"]
+    },
+    {
+      "path": "evidence/workspace-final-headless.log",
+      "original_sha256": "4f4c345b9c3224908de7a04ba4748e3cb7f52667dbd6bb0c8f71352ae05a1d28",
+      "original_bytes": 96084,
+      "delivered_sha256": "0a71fb29865da25cc29c0117baead39c7376f6743a625a52e526556759dbe825",
+      "delivered_bytes": 90792,
+      "operation": "utf8-path-replacement",
+      "placeholders": ["<PROJECT_ROOT>"]
+    }
+  ]
+}

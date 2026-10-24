@@ -1,0 +1,42 @@
+[package]
+name = "quietkey-desktop"
+version.workspace = true
+edition.workspace = true
+license-file.workspace = true
+[lib]
+name = "quietkey_desktop"
+crate-type = ["rlib", "staticlib", "cdylib"]
+[features]
+default = []
+desktop = ["dep:tauri", "dep:tauri-build", "dep:tauri-plugin-dialog", "dep:tauri-plugin-global-shortcut", "dep:arboard", "dep:webkit2gtk", "dep:webview2-com", "dep:windows"]
+[[bin]]
+name = "quietkey-desktop"
+path = "src/main.rs"
+required-features = ["desktop"]
+[build-dependencies]
+tauri-build = { version = "2", features = [], optional = true }
+[dependencies]
+quietkey-core = { path = "../crates/vault-core" }
+tauri = { version = "2", features = ["tray-icon"], optional = true }
+tauri-plugin-dialog = { version = "2", optional = true }
+tauri-plugin-global-shortcut = { version = "=2.4.1", optional = true }
+arboard = { version = "3", optional = true }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+zeroize = "1"
+sha2 = "0.10"
+url = "2"
+open = "5"
+tempfile = "3"
+
+uuid = { version = "1", features = ["v4"] }
+[dev-dependencies]
+tempfile = "3"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+webkit2gtk = { version = "=2.0.2", features = ["v2_16"], optional = true }
+[target.'cfg(windows)'.dependencies]
+uds_windows = "1.2"
+windows-sys = { version = "0.61", features = ["Win32_Security_Cryptography", "Win32_System_Memory"] }
+webview2-com = { version = "=0.39.1", optional = true }
+windows = { version = "=0.62.2", features = ["Win32_Foundation"], optional = true }

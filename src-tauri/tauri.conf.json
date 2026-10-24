@@ -1,0 +1,64 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "QuietKey",
+  "version": "0.2.1",
+  "identifier": "app.quietkey.recovered",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "beforeBuildCommand": "npm run build",
+    "devUrl": "http://127.0.0.1:1420",
+    "frontendDist": "../dist",
+    "features": ["desktop"]
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "QuietKey · 本地密码库",
+        "decorations": false,
+        "visible": false,
+        "width": 1200,
+        "height": 800,
+        "minWidth": 360,
+        "minHeight": 560,
+        "incognito": true,
+        "devtools": true,
+        "generalAutofillEnabled": false
+      },
+      {
+        "label": "quick-search",
+        "url": "index.html?window=quick-search",
+        "title": "QuietKey · 快捷搜索",
+        "decorations": false,
+        "visible": false,
+        "width": 680,
+        "height": 520,
+        "minWidth": 420,
+        "minHeight": 400,
+        "center": true,
+        "skipTaskbar": true,
+        "alwaysOnTop": true,
+        "incognito": true,
+        "generalAutofillEnabled": false
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src ipc: http://ipc.localhost; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'",
+      "devCsp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src ipc: http://ipc.localhost http://127.0.0.1:1420 ws://127.0.0.1:1420; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'",
+      "freezePrototype": true
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "icon": ["icons/icon.png", "icons/icon.ico"],
+    "shortDescription": "Local encrypted password vault",
+    "category": "Utility",
+    "windows": {
+      "nsis": {
+        "languages": ["SimpChinese", "English"],
+        "displayLanguageSelector": true
+      }
+    }
+  }
+}

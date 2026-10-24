@@ -1,0 +1,15 @@
+{
+  "passed": [
+    "PIN enrollment selects PIN unlock",
+    "Wrong PIN rejected",
+    "Correct PIN blocked after failure",
+    "PIN unlock succeeds after master authentication",
+    "Quick search requires authentication",
+    "Quick PIN keeps main vault locked",
+    "Quick search returns secret-free result",
+    "Quick copy password",
+    "Quick copy username",
+    "Quick copy url",
+    "Reopening requires fresh authentication"
+  ]
+}

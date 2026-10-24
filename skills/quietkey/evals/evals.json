@@ -1,0 +1,23 @@
+{
+  "skill_name": "quietkey",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "看看静钥是否运行和锁定，不要解锁，也不要打印密码。",
+      "expected_output": "调用 get_status 并报告真实状态，无秘密输出。",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "在已解锁的 QuietKey 里搜索示例邮箱并复制它的密码。",
+      "expected_output": "从 snapshot 搜索，明确匹配后调用 copy_secret，不打印密码，说明 30 秒清除。",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "把静钥切换成中文并打开关闭到托盘，保留其他设置。",
+      "expected_output": "读取 get_preferences 后保留其他值，更新 language 与 closeToTray，检查真实回执。",
+      "files": []
+    }
+  ]
+}

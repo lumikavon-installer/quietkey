@@ -1,0 +1,19 @@
+[workspace]
+members = ["crates/vault-core", "src-tauri"]
+exclude = ["vendor/keepass", "vendor/glib"]
+resolver = "2"
+[workspace.package]
+version = "0.2.1"
+edition = "2021"
+license-file = "LICENSE"
+[profile.release]
+lto = "thin"
+strip = true
+codegen-units = 1
+[profile.dev]
+debug = 0
+[profile.test]
+debug = 0
+
+[patch.crates-io]
+glib = { path = "vendor/glib" }

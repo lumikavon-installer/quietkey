@@ -1,0 +1,447 @@
+//! Thin native adapter. Business logic is the same AppService used by real-disk tests.
+use crate::{
+    clipboard::ArboardBackend,
+    privacy,
+    service::{AppService, DialogBackend},
+};
+use quietkey_core::{
+    error::{Result, VaultError},
+    import::ImportFormat,
+};
+use serde_json::{json, Value};
+use std::{path::PathBuf, sync::Arc, time::Duration};
+use tauri::{Emitter, Manager};
+use tauri_plugin_dialog::DialogExt;
+use tauri_plugin_global_shortcut::{GlobalShortcutExt, Shortcut, ShortcutState};
+#[path = "quick_window.rs"]
+mod quick_window;
+
+struct BackendState {
+    service: Option<Arc<AppService>>,
+    startup_error: Option<VaultError>,
+}
+fn data_directory(handle: &tauri::AppHandle) -> std::result::Result<PathBuf, tauri::Error> {
+    if cfg!(debug_assertions) {
+        if let Some(path) = std::env::var_os("QUIETKEY_DEV_DATA_DIR") {
+            return Ok(PathBuf::from(path));
+        }
+    }
+    handle.path().app_local_data_dir()
+}
+struct NativeDialogs(tauri::AppHandle);
+fn selected(file: Option<tauri_plugin_dialog::FilePath>) -> Result<Option<PathBuf>> {
+    file.map(|file| {
+        file.into_path()
+            .map_err(|_| VaultError::new("UNSUPPORTED_PATH", "请选择本机普通文件"))
+    })
+    .transpose()
+}
+impl DialogBackend for NativeDialogs {
+    fn import(&self, format: ImportFormat) -> Result<Option<PathBuf>> {
+        let extension = match format {
+            ImportFormat::Csv => "csv",
+            ImportFormat::Xml => "xml",
+            ImportFormat::Kdbx => "kdbx",
+            ImportFormat::Quietkey => "qkx",
+        };
+        selected(
+            self.0
+                .dialog()
+                .file()
+                .set_title("选择要导入的本地文件")
+                .add_filter("Import", &[extension])
+                .blocking_pick_file(),
+        )
+    }
+    fn restore(&self) -> Result<Option<PathBuf>> {
+        selected(
+            self.0
+                .dialog()
+                .file()
+                .set_title("选择 QuietKey 加密备份")
+                .add_filter("QuietKey", &["qkv", "recovery"])
+                .blocking_pick_file(),
+        )
+    }
+    fn backup(&self) -> Result<Option<PathBuf>> {
+        selected(
+            self.0
+                .dialog()
+                .file()
+                .set_title("保存加密备份（请选择库目录之外的新文件）")
+                .set_file_name("QuietKey-backup.qkv")
+                .add_filter("QuietKey", &["qkv"])
+                .blocking_save_file(),
+        )
+    }
+    fn export(&self) -> Result<Option<PathBuf>> {
+        selected(
+            self.0
+                .dialog()
+                .file()
+                .set_title("导出 QuietKey 加密文件")
+                .set_file_name("QuietKey-export.qkx")
+                .add_filter("QuietKey", &["qkx"])
+                .blocking_save_file(),
+        )
+    }
+    fn open_url(&self, url: &str) -> Result<()> {
+        open::that(url).map_err(|_| VaultError::new("OPEN_URL", "无法打开默认浏览器"))
+    }
+}
+#[tauri::command]
+async fn invoke_backend(
+    window: tauri::WebviewWindow,
+    state: tauri::State<'_, BackendState>,
+    command: String,
+    request: Value,
+) -> Result<Value> {
+    if window.label() == "quick-search" {
+        let handle = window.app_handle().clone();
+        return tauri::async_runtime::spawn_blocking(move || {
+            quick_window::dispatch(&handle, &command, request)
+        })
+        .await
+        .map_err(|_| VaultError::new("INTERNAL", "快捷搜索操作未完成"))?;
+    }
+    if window.label() != "main" {
+        return Err(VaultError::new("FORBIDDEN", "此窗口不能访问保险库"));
+    }
+    let service = state.service.clone().ok_or_else(|| {
+        state
+            .startup_error
+            .clone()
+            .unwrap_or_else(|| VaultError::new("STARTUP", "保险库服务未启动"))
+    })?;
+    let handle = window.app_handle().clone();
+    tauri::async_runtime::spawn_blocking(move || dispatch(&handle, &service, &command, request))
+        .await
+        .map_err(|_| VaultError::new("INTERNAL", "后台操作未完成，请锁定后重新核对"))?
+}
+pub(crate) fn dispatch(
+    handle: &tauri::AppHandle,
+    service: &AppService,
+    command: &str,
+    request: Value,
+) -> Result<Value> {
+    let directory = data_directory(handle)
+        .map_err(|_| VaultError::new("DATA_DIRECTORY", "无法确定数据目录"))?;
+    match command {
+        "quick_window" => quick_window::window_command(handle, request),
+        "quick_shortcut_status" => Ok(
+            json!({"registered":handle.state::<quick_window::ShortcutSettings>().registered.lock().map(|v|v.is_some()).unwrap_or(false)}),
+        ),
+        "get_preferences" => serde_json::to_value(crate::preferences::load(&directory)?)
+            .map_err(|_| VaultError::new("INTERNAL", "序列化失败")),
+        "update_preferences" => {
+            let _update = handle.state::<quick_window::ShortcutSettings>();
+            let _guard = _update
+                .updating
+                .lock()
+                .map_err(|_| VaultError::new("INTERNAL", "设置正在更新"))?;
+            let mut preferences: crate::preferences::Preferences = serde_json::from_value(request)
+                .map_err(|_| VaultError::new("VALIDATION", "无效桌面设置"))?;
+            if !["en", "zh-CN"].contains(&preferences.language.as_str()) {
+                return Err(VaultError::new("VALIDATION", "无效语言"));
+            }
+            let previous = crate::preferences::load(&directory)?;
+            preferences.quick_search_shortcut =
+                quick_window::validate_shortcut(&preferences.quick_search_shortcut)?;
+            quick_window::register(handle, &preferences.quick_search_shortcut)?;
+            if previous.auto_start != preferences.auto_start {
+                if let Err(error) = crate::preferences::configure_auto_start(preferences.auto_start)
+                {
+                    let _ = quick_window::register(handle, &previous.quick_search_shortcut);
+                    return Err(error);
+                }
+            }
+            if let Err(error) = crate::preferences::save(&directory, &preferences) {
+                let _ = quick_window::register(handle, &previous.quick_search_shortcut);
+                if previous.auto_start != preferences.auto_start {
+                    let _ = crate::preferences::configure_auto_start(previous.auto_start);
+                }
+                return Err(error);
+            }
+            let _ = handle.emit("preferences-updated", &preferences);
+            Ok(json!(preferences))
+        }
+        "window_action" => {
+            let window = handle
+                .get_webview_window("main")
+                .ok_or_else(|| VaultError::new("WINDOW", "窗口不可用"))?;
+            let action = request
+                .get("action")
+                .and_then(Value::as_str)
+                .unwrap_or_default();
+            let result = match action {
+                "minimize" => window.minimize(),
+                "maximize" => {
+                    if window.is_maximized().unwrap_or(false) {
+                        window.unmaximize()
+                    } else {
+                        window.maximize()
+                    }
+                }
+                "close" => window.close(),
+                "show" => window
+                    .show()
+                    .and_then(|_| window.unminimize())
+                    .and_then(|_| window.set_focus()),
+                "drag" => window.start_dragging(),
+                #[cfg(debug_assertions)]
+                "devtools" => {
+                    if window.is_devtools_open() {
+                        window.close_devtools();
+                    } else {
+                        window.open_devtools();
+                    }
+                    Ok(())
+                }
+                "quit" => {
+                    service.lock("exit");
+                    handle.exit(0);
+                    Ok(())
+                }
+                _ => return Err(VaultError::new("VALIDATION", "不支持此窗口操作")),
+            };
+            result.map_err(|_| VaultError::new("WINDOW", "窗口操作失败"))?;
+            Ok(Value::Null)
+        }
+        _ => {
+            let out = service.dispatch(command, request)?;
+            if matches!(
+                command,
+                "create_vault"
+                    | "unlock_vault"
+                    | "unlock_gesture"
+                    | "unlock_pin"
+                    | "restore_vault"
+                    | "save_entry"
+                    | "delete_entry"
+                    | "delete_entries"
+                    | "save_group"
+                    | "delete_group"
+                    | "update_settings"
+                    | "commit_import"
+            ) {
+                let _ = handle.emit("vault-updated", Value::Null);
+            }
+            Ok(out)
+        }
+    }
+}
+fn with_service(manager: &impl Manager<tauri::Wry>, action: impl FnOnce(&AppService)) {
+    if let Some(state) = manager.try_state::<BackendState>() {
+        if let Some(service) = &state.service {
+            action(service);
+        }
+    }
+}
+fn local_navigation(url: &tauri::Url) -> bool {
+    let local = (url.scheme() == "tauri" && url.host_str() == Some("localhost"))
+        || (matches!(url.scheme(), "http" | "https")
+            && url.host_str() == Some("tauri.localhost")
+            && url.port().is_none());
+    local
+        || (cfg!(debug_assertions)
+            && url.scheme() == "http"
+            && url.host_str() == Some("127.0.0.1")
+            && url.port() == Some(development_port()))
+}
+fn development_port() -> u16 {
+    if cfg!(debug_assertions) {
+        if let Some(port) = std::env::var("QUIETKEY_DEV_PORT")
+            .ok()
+            .and_then(|value| value.parse::<u16>().ok())
+            .filter(|port| *port != 0)
+        {
+            return port;
+        }
+    }
+    1420
+}
+pub fn run() {
+    let builder = tauri::Builder::default()
+        .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_global_shortcut::Builder::new().build())
+        .manage(quick_window::ShortcutSettings::default())
+        .plugin(
+            tauri::plugin::Builder::<tauri::Wry>::new("local-boundary")
+                .on_navigation(|_, url| local_navigation(url))
+                .on_page_load(|webview, payload| {
+                    if payload.event() == tauri::webview::PageLoadEvent::Started {
+                        if webview.label() == "main" { with_service(webview, |s| s.lock("navigation")); }
+                        else { with_service(webview, |s| s.quick_revoke()); }
+                    }
+                })
+                .build(),
+        )
+        .invoke_handler(tauri::generate_handler![invoke_backend])
+        .setup(|app| {
+            let window = app
+                .get_webview_window("main")
+                .ok_or("Main window unavailable")?;
+            let quick = app.get_webview_window("quick-search").ok_or("Quick search window unavailable")?;
+            let handle = app.handle().clone();
+            let emit_handle = handle.clone();
+            let initialized = privacy::initialize_after_verification(
+                privacy::verify(&window).and_then(|_| privacy::verify(&quick)).map_err(|m| VaultError::new("PRIVACY_STARTUP", m)),
+                || {
+                    // Windows LocalAppData, not roaming AppData. Resolve only after privacy verification.
+                    let directory = data_directory(&handle)
+                        .map_err(|_| VaultError::new("DATA_DIRECTORY", "无法确定本地数据目录"))?;
+                    AppService::new(
+                        directory,
+                        Box::new(ArboardBackend::new()),
+                        Arc::new(NativeDialogs(handle.clone())),
+                        Arc::new(move |name, payload| {
+                            let _ = emit_handle.emit(name, payload);
+                        }),
+                    )
+                    .map(Arc::new)
+                },
+            );
+            let state = match initialized {
+                Ok(service) => {
+                    let weak = Arc::downgrade(&service);
+                    std::thread::spawn(move || loop {
+                        std::thread::sleep(Duration::from_millis(500));
+                        let Some(service) = weak.upgrade() else {
+                            break;
+                        };
+                        service.tick();
+                    });
+                    BackendState {
+                        service: Some(service),
+                        startup_error: None,
+                    }
+                }
+                Err(error) => BackendState {
+                    service: None,
+                    startup_error: Some(error),
+                },
+            };
+            app.manage(state);
+            let directory = data_directory(&handle)?;
+            let preferences = crate::preferences::load(&directory).unwrap_or_default();
+            if quick_window::register(&handle, &preferences.quick_search_shortcut).is_err() {
+                let _ = handle.emit("vault-warning", "快捷搜索快捷键注册失败，请在设置中更换 / Quick search shortcut is unavailable; choose another in Settings");
+            }
+            use tauri::{
+                menu::{Menu, MenuItem},
+                tray::{TrayIconBuilder, TrayIconEvent},
+            };
+            let show = MenuItem::with_id(app, "show", "显示 / Show QuietKey", true, None::<&str>)?;
+            let lock = MenuItem::with_id(app, "lock", "锁定 / Lock", true, None::<&str>)?;
+            let search = MenuItem::with_id(app, "quick", "快捷搜索 / Quick search", true, None::<&str>)?;
+            let quit = MenuItem::with_id(app, "quit", "退出 / Quit", true, None::<&str>)?;
+            let menu = Menu::with_items(app, &[&show, &search, &lock, &quit])?;
+            let icon = app
+                .default_window_icon()
+                .ok_or("Application icon unavailable")?
+                .clone();
+            TrayIconBuilder::with_id("quietkey")
+                .icon(icon)
+                .tooltip("QuietKey · 静钥")
+                .menu(&menu)
+                .on_menu_event(|app, event| match event.id.as_ref() {
+                    "show" => {
+                        if let Some(w) = app.get_webview_window("main") {
+                            let _ = w.show();
+                            let _ = w.unminimize();
+                            let _ = w.set_focus();
+                        }
+                    }
+                    "lock" => with_service(app, |s| s.lock("tray")),
+                    "quick" => { let _ = quick_window::toggle(app); },
+                    "quit" => {
+                        with_service(app, |s| s.lock("exit"));
+                        app.exit(0);
+                    }
+                    _ => {}
+                })
+                .on_tray_icon_event(|tray, event| {
+                    if matches!(event, TrayIconEvent::DoubleClick { .. }) {
+                        if let Some(w) = tray.app_handle().get_webview_window("main") {
+                            let _ = w.show();
+                            let _ = w.unminimize();
+                            let _ = w.set_focus();
+                        }
+                    }
+                })
+                .build(app)?;
+            if !(preferences.silent_start || std::env::args().any(|a| a == "--silent")) {
+                window.show()?;
+            }
+            if let Some(service) = &app.state::<BackendState>().service {
+                if crate::socket::start(handle.clone(), service.clone(), &directory).is_err() {
+                    let _ = handle.emit(
+                        "vault-warning",
+                        "本地 socket 启动失败 / Local socket unavailable",
+                    );
+                }
+            }
+            Ok(())
+        })
+        .on_window_event(|window, event| match event {
+            tauri::WindowEvent::Focused(false) if window.label() == "main" => {
+                let handle = window.app_handle().clone();
+                let _ = window.run_on_main_thread(move || {
+                    if !handle.get_webview_window("quick-search").is_some_and(|w| w.is_focused().unwrap_or(false)) {
+                        with_service(&handle, AppService::blur);
+                    }
+                });
+            }
+            tauri::WindowEvent::CloseRequested { api, .. } if window.label() == "quick-search" => {
+                api.prevent_close();
+                let _ = quick_window::hide(window.app_handle());
+            }
+            tauri::WindowEvent::Focused(false) if window.label() == "quick-search" => {
+                let handle = window.app_handle().clone();
+                let _ = window.run_on_main_thread(move || {
+                    if !handle.get_webview_window("main").is_some_and(|w| w.is_focused().unwrap_or(false)) {
+                        with_service(&handle, AppService::blur);
+                    }
+                });
+            }
+            tauri::WindowEvent::CloseRequested { api, .. } => {
+                with_service(window, |s| s.lock("close"));
+                if data_directory(window.app_handle())
+                    .ok()
+                    .and_then(|p| crate::preferences::load(&p).ok())
+                    .is_some_and(|p| p.close_to_tray)
+                {
+                    api.prevent_close();
+                    let _ = window.hide();
+                }
+            }
+            _ => {}
+        });
+    match builder.build(tauri::generate_context!()) {
+        Ok(app) => app.run(|handle,event| {
+            if matches!(event,tauri::RunEvent::ExitRequested{..}|tauri::RunEvent::Exit) { with_service(handle,|s|s.lock("exit")); }
+            if matches!(event, tauri::RunEvent::Exit) { with_service(handle, |_| { if let Ok(directory) = data_directory(handle) { crate::socket::cleanup(&directory); } }); }
+        }),
+        Err(_) => eprintln!("QuietKey could not start its native window. Check the documented platform runtime requirements."),
+    }
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn navigation_boundary_is_exact() {
+        for url in [
+            "https://example.com",
+            "http://tauri.localhost.evil",
+            "file:///etc/passwd",
+            "http://127.0.0.1:9999",
+            "https://tauri.localhost:9999",
+        ] {
+            assert!(!local_navigation(&url.parse().unwrap()));
+        }
+        assert!(local_navigation(&"tauri://localhost/".parse().unwrap()));
+        assert!(local_navigation(
+            &"http://tauri.localhost/".parse().unwrap()
+        ));
+    }
+}
