@@ -1,0 +1,21 @@
+{
+  "version": "0.2.1",
+  "sourceCommit": "d170f154b14d82ee8dd38e06de6972e902668ccf",
+  "githubReleaseInstallerSha256": "fe0a2d165ea2da024202f63ee273c6198f9e081223c9593509a2d38815734ba4",
+  "githubReleasePayloadMatchesInstalled": true,
+  "installExitCode": 0,
+  "installedAppStarted": true,
+  "installedAppExitedCleanly": true,
+  "mainRemainedLocked": true,
+  "manualQuickSearchEntryWorks": true,
+  "unauthenticatedSearchDenied": true,
+  "temporaryShortcutRegistered": true,
+  "defaultShortcutConflictWithDevelopmentInstance": true,
+  "originalDataFilesUnchanged": 5,
+  "originalPreferencesRestoredExactly": true,
+  "installerLanguages": [
+    "English",
+    "中文(简体)"
+  ],
+  "simplifiedChineseWizardVerified": true
+}
