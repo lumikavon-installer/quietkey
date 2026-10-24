@@ -287,7 +287,7 @@ fn website_open_rejects_non_web_schemes_and_locked_sessions() {
 fn pin_enrollment_unlock_and_persistent_failure_block() {
     let f = setup();
     create(&f.service);
-    for pin in ["12345", "1234567890123", "12abcd", "１２３４５６"] {
+    for pin in ["123", "1234567890123", "12abcd", "１２３４５６"] {
         assert!(f
             .service
             .dispatch("set_pin", json!({"masterPassword":PW,"pin":pin}))
@@ -298,7 +298,7 @@ fn pin_enrollment_unlock_and_persistent_failure_block() {
         .dispatch("set_pin", json!({"masterPassword":"wrong","pin":"123456"}))
         .is_err());
     f.service
-        .dispatch("set_pin", json!({"masterPassword":PW,"pin":"123456"}))
+        .dispatch("set_pin", json!({"masterPassword":PW,"pin":"1234"}))
         .unwrap();
     let bytes = std::fs::read(f.root.path().join("vault/pin.qkp")).unwrap();
     assert!(!bytes.windows(PW.len()).any(|w| w == PW.as_bytes()));
@@ -313,7 +313,7 @@ fn pin_enrollment_unlock_and_persistent_failure_block() {
         .is_err());
     assert_eq!(
         f.service
-            .dispatch("unlock_pin", json!({"pin":"123456"}))
+            .dispatch("unlock_pin", json!({"pin":"1234"}))
             .unwrap_err()
             .code,
         "PIN_AUTH"
@@ -321,7 +321,7 @@ fn pin_enrollment_unlock_and_persistent_failure_block() {
     f.service.pin_blocked.store(false, Ordering::SeqCst);
     assert_eq!(
         f.service
-            .dispatch("unlock_pin", json!({"pin":"123456"}))
+            .dispatch("unlock_pin", json!({"pin":"1234"}))
             .unwrap_err()
             .code,
         "PIN_AUTH"
@@ -331,7 +331,7 @@ fn pin_enrollment_unlock_and_persistent_failure_block() {
         .unwrap();
     f.service.lock("test");
     f.service
-        .dispatch("unlock_pin", json!({"pin":"123456"}))
+        .dispatch("unlock_pin", json!({"pin":"1234"}))
         .unwrap();
     f.service
         .dispatch("set_unlock_method", json!({"method":"password"}))
@@ -339,7 +339,7 @@ fn pin_enrollment_unlock_and_persistent_failure_block() {
     f.service.lock("test");
     assert!(f
         .service
-        .dispatch("unlock_pin", json!({"pin":"123456"}))
+        .dispatch("unlock_pin", json!({"pin":"1234"}))
         .is_err());
     assert_eq!(
         f.service
@@ -379,7 +379,7 @@ fn quick_pin_auth_and_url_open_preserve_the_main_lock() {
         .unwrap();
     let id = s["entries"][0]["id"].clone();
     f.service
-        .dispatch("set_pin", json!({"masterPassword":PW,"pin":"123456"}))
+        .dispatch("set_pin", json!({"masterPassword":PW,"pin":"0123"}))
         .unwrap();
     f.service.lock("test");
     f.service.quick_begin().unwrap();
@@ -391,11 +391,11 @@ fn quick_pin_auth_and_url_open_preserve_the_main_lock() {
         .service
         .dispatch(
             "quick_authenticate",
-            json!({"masterPassword":PW,"pin":"123456"})
+            json!({"masterPassword":PW,"pin":"0123"})
         )
         .is_err());
     f.service
-        .dispatch("quick_authenticate", json!({"pin":"123456"}))
+        .dispatch("quick_authenticate", json!({"pin":"0123"}))
         .unwrap();
     f.service
         .dispatch("quick_open_url", json!({"id":id}))
@@ -419,7 +419,7 @@ fn quick_pin_auth_and_url_open_preserve_the_main_lock() {
         .is_err());
     assert!(f
         .service
-        .dispatch("unlock_pin", json!({"pin":"123456"}))
+        .dispatch("unlock_pin", json!({"pin":"0123"}))
         .is_err());
 }
 #[test]

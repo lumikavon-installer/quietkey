@@ -1025,8 +1025,8 @@ export function Help() {
         <h2>{t("About QuietKey · 静钥", "关于 QuietKey · 静钥")}</h2>
         <p>
           {t(
-            "Version 0.2.1. Original interface. No account, telemetry, external fonts, cloud sync or production browser vault.",
-            "版本 0.2.1。原创界面，无需账号，不使用遥测、外部字体或云同步；普通浏览器不提供正式密码库功能。",
+            "Version 0.2.2. Original interface. No account, telemetry, external fonts, cloud sync or production browser vault.",
+            "版本 0.2.2。原创界面，无需账号，不使用遥测、外部字体或云同步；普通浏览器不提供正式密码库功能。",
           )}
         </p>
       </section>

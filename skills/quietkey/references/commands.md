@@ -18,7 +18,7 @@
 | set_gesture | masterPassword, pattern | null，需已解锁且验证主密码 |
 | remove_gesture | null | null，需已解锁 |
 | unlock_gesture | pattern | Snapshot，失败后需主密码 |
-| set_pin | masterPassword, pin | null，需已解锁并验证主密码，PIN 为 6–12 位 ASCII 数字 |
+| set_pin | masterPassword, pin | null，需已解锁并验证主密码，PIN 为 4–12 位 ASCII 数字 |
 | remove_pin | null | null，需已解锁 |
 | unlock_pin | pin | Snapshot，失败后跨重启要求主密码 |
 

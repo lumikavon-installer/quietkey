@@ -9,7 +9,7 @@ for (const viewport of [
   }) => {
     await page.setViewportSize(viewport);
     await page.goto("/e2e/quick-access.html?pin=1");
-    await page.getByLabel("PIN", { exact: true }).fill("123456");
+    await page.getByLabel("PIN", { exact: true }).fill("1234");
     await page
       .getByRole("button", { name: "Authenticate", exact: true })
       .click();
