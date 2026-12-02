@@ -134,8 +134,8 @@ export function ImportView({
         }
       >
         {t(
-          "Move a collection into QuietKey. Review it before anything is saved.",
-          "将已有条目迁入静钥，保存前请核对导入预览。",
+          "Move a collection into quiet-key. Review it before anything is saved.",
+          "将已有条目迁入提示词，保存前请核对导入预览。",
         )}
       </Heading>
       {exportPath && (

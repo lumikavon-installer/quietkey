@@ -3,5 +3,9 @@
   "identifier": "main-events",
   "description": "Only local main and quick search window event subscriptions. Files and clipboard are handled by the Rust service.",
   "windows": ["main", "quick-search"],
-  "permissions": ["core:event:allow-listen", "core:event:allow-unlisten"]
+  "permissions": [
+    "core:event:allow-listen",
+    "core:event:allow-unlisten",
+    "core:window:allow-start-resize-dragging"
+  ]
 }

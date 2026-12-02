@@ -29,6 +29,63 @@
 body {
   margin: 0;
 }
+.window-resize {
+  position: fixed;
+  z-index: 200;
+}
+.resize-North,
+.resize-South {
+  height: 5px;
+  left: 6px;
+  right: 6px;
+  cursor: ns-resize;
+}
+.resize-North {
+  top: 0;
+}
+.resize-South {
+  bottom: 0;
+}
+.resize-East,
+.resize-West {
+  width: 5px;
+  top: 6px;
+  bottom: 6px;
+  cursor: ew-resize;
+}
+.resize-East {
+  right: 0;
+}
+.resize-West {
+  left: 0;
+}
+.resize-NorthEast,
+.resize-NorthWest,
+.resize-SouthEast,
+.resize-SouthWest {
+  width: 8px;
+  height: 8px;
+}
+.resize-NorthEast {
+  top: 0;
+  right: 0;
+  cursor: nesw-resize;
+}
+.resize-NorthWest {
+  top: 0;
+  left: 0;
+  cursor: nwse-resize;
+}
+.resize-SouthEast {
+  bottom: 0;
+  right: 0;
+  cursor: nwse-resize;
+}
+.resize-SouthWest {
+  bottom: 0;
+  left: 0;
+  cursor: nesw-resize;
+}
 .window-chrome {
   height: 38px;
   display: flex;
@@ -85,15 +142,21 @@ body:has(.window-chrome) .topbar {
 .settings-tabs {
   display: flex;
   gap: 8px;
+  min-width: 0;
   border-bottom: 1px solid var(--line);
   margin-bottom: 24px;
   overflow-x: auto;
+  overscroll-behavior-inline: contain;
 }
 .settings-tabs button {
+  flex: 0 0 auto;
   background: transparent;
   padding: 14px 18px;
   white-space: nowrap;
   border-bottom: 3px solid transparent;
+}
+.settings-tabs button:focus-visible {
+  outline-offset: -3px;
 }
 .settings-tabs button[aria-selected="true"] {
   border-color: var(--accent);
@@ -358,12 +421,11 @@ textarea {
   color: #f5f2df;
   width: 37px;
   height: 42px;
-  border-radius: 12px 12px 12px 3px;
-  font-size: 2.2rem;
-  font-family: Georgia, serif;
-  font-weight: 400;
+  border-radius: 9px;
+  font-size: 0.75rem;
+  font-family: sans-serif;
+  font-weight: 700;
   line-height: 1;
-  padding-bottom: 7px;
 }
 .app-shell {
   display: grid;

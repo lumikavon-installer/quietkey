@@ -525,6 +525,7 @@ export function SettingsView({
         ].map(([id, en, zh]) => (
           <button
             key={id}
+            type="button"
             id={`tab-${id}`}
             role="tab"
             aria-selected={tab === id}
@@ -533,12 +534,18 @@ export function SettingsView({
             onClick={() => setTab(id)}
             onKeyDown={(e) => {
               const tabs = ["general", "privacy", "gesture", "password"];
-              if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+              if (["ArrowRight", "ArrowLeft", "Home", "End"].includes(e.key)) {
                 e.preventDefault();
                 const next =
-                  tabs[
-                    (tabs.indexOf(id) + (e.key === "ArrowRight" ? 1 : 3)) % 4
-                  ];
+                  e.key === "Home"
+                    ? tabs[0]
+                    : e.key === "End"
+                      ? tabs[tabs.length - 1]
+                      : tabs[
+                          (tabs.indexOf(id) +
+                            (e.key === "ArrowRight" ? 1 : tabs.length - 1)) %
+                            tabs.length
+                        ];
                 setTab(next);
                 document.getElementById(`tab-${next}`)?.focus();
               }
@@ -548,9 +555,31 @@ export function SettingsView({
           </button>
         ))}
       </div>
-      <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`}>
+      <div
+        role="tabpanel"
+        id="panel-general"
+        aria-labelledby="tab-general"
+        hidden={tab !== "general"}
+        tabIndex={0}
+      >
         {tab === "general" && <DesktopSettings session={session} />}
+      </div>
+      <div
+        role="tabpanel"
+        id="panel-gesture"
+        aria-labelledby="tab-gesture"
+        hidden={tab !== "gesture"}
+        tabIndex={0}
+      >
         {tab === "gesture" && <GestureSettings session={session} />}
+      </div>
+      <div
+        role="tabpanel"
+        id="panel-privacy"
+        aria-labelledby="tab-privacy"
+        hidden={tab !== "privacy"}
+        tabIndex={0}
+      >
         {tab === "privacy" && (
           <section className="card stack">
             <h2>{t("Privacy & appearance", "隐私与外观")}</h2>
@@ -688,6 +717,14 @@ export function SettingsView({
             </form>
           </section>
         )}
+      </div>
+      <div
+        role="tabpanel"
+        id="panel-password"
+        aria-labelledby="tab-password"
+        hidden={tab !== "password"}
+        tabIndex={0}
+      >
         {tab === "password" && (
           <section className="card stack">
             <h2>{t("Change master password", "修改主密码")}</h2>
@@ -949,7 +986,7 @@ export function Help() {
     <>
       <Heading
         eyebrow={t("A FEW USEFUL THINGS", "使用帮助")}
-        title={t("Make yourself at home.", "轻松使用静钥。")}
+        title={t("Make yourself at home.", "轻松使用提示词。")}
       >
         {t(
           "A private vault works best with a few simple habits.",
@@ -979,8 +1016,8 @@ export function Help() {
           <h2>{t("Your master password", "主密码")}</h2>
           <p>
             {t(
-              "Choose a long, unique phrase you can remember. QuietKey has no reset service and cannot recover a forgotten password.",
-              "请选择较长、唯一且容易记忆的密码短语。静钥不提供密码重置服务，遗忘后无法找回。",
+              "Choose a long, unique phrase you can remember. quiet-key has no reset service and cannot recover a forgotten password.",
+              "请选择较长、唯一且容易记忆的密码短语。提示词不提供密码重置服务，遗忘后无法找回。",
             )}
           </p>
           <p>
@@ -1022,7 +1059,7 @@ export function Help() {
         </section>
       </div>
       <section className="card">
-        <h2>{t("About QuietKey · 静钥", "关于 QuietKey · 静钥")}</h2>
+        <h2>{t("About quiet-key · 提示词", "关于 quiet-key · 提示词")}</h2>
         <p>
           {t(
             "Version 0.2.2. Original interface. No account, telemetry, external fonts, cloud sync or production browser vault.",

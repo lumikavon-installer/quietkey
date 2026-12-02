@@ -26,6 +26,13 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.inputs.tag || github.ref }}
+      - name: Check out the configuration sync bridge
+        shell: pwsh
+        run: |
+          git clone https://github.com/lumikavon-installer/ai-config-manager.git ../2-ai-config-manager
+          if ($LASTEXITCODE -ne 0) { throw "Could not clone ai-config-manager" }
+          git -C ../2-ai-config-manager checkout d09439b71ef5640a12c3f37a36f3f0cf10c81416
+          if ($LASTEXITCODE -ne 0) { throw "Could not check out the sync bridge revision" }
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
@@ -46,7 +53,7 @@ jobs:
       - name: Rust regression
         run: cargo test --workspace --lib --locked -- --test-threads=1
       - name: Build Windows installer
-        run: npm run tauri -- build --bundles nsis
+        run: npm run tauri -- build --bundles nsis --config src-tauri/tauri.package.windows.json
       - name: Publish release assets
         shell: pwsh
         env:

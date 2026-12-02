@@ -50,6 +50,7 @@ export class FixtureBridge implements Bridge {
   exists = true;
   unlocked = false;
   calls: string[] = [];
+  entryView: "table" | "grid" = "table";
   lastEntryDraftKeys: string[] = [];
   passwords = new Map([["e1", "FictionalEntryOnly!2026"]]);
   handlers = new Map<string, (payload: unknown) => void>();
@@ -113,11 +114,28 @@ export class FixtureBridge implements Bridge {
       "cancel_import",
       "gesture_status",
       "get_preferences",
+      "config_sync",
     ];
     if (!publicCommands.includes(command) && !this.unlocked)
       throw { code: "LOCKED", message: "The vault is locked." };
     let result: unknown = null;
     switch (command) {
+      case "entry_view":
+        if (req?.view === "table" || req?.view === "grid")
+          this.entryView = req.view;
+        result = this.entryView;
+        break;
+      case "config_sync":
+        result = {
+          registered: true,
+          enabled: true,
+          auto_sync: true,
+          manager_auto_sync: false,
+          last_synced_at: null,
+          error_code: null,
+          running: false,
+        };
+        break;
       case "verify_master_password":
         if (req?.masterPassword !== fictionalPassword)
           throw {

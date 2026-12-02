@@ -13,12 +13,74 @@ use std::{path::PathBuf, sync::Arc, time::Duration};
 use tauri::{Emitter, Manager};
 use tauri_plugin_dialog::DialogExt;
 use tauri_plugin_global_shortcut::{GlobalShortcutExt, Shortcut, ShortcutState};
+#[path = "desktop_window.rs"]
+mod desktop_window;
 #[path = "quick_window.rs"]
 mod quick_window;
 
 struct BackendState {
     service: Option<Arc<AppService>>,
     startup_error: Option<VaultError>,
+}
+struct ConfigSync(std::sync::Mutex<ai_config_sync::Result<ai_config_sync::SyncHandle>>);
+impl ConfigSync {
+    fn handle(&self) -> ai_config_sync::Result<ai_config_sync::SyncHandle> {
+        self.0.lock().map_err(|_| "SYNC_BUSY".to_string())?.clone()
+    }
+}
+struct PreferencesAdapter(tauri::AppHandle);
+impl ai_config_sync::ConfigAdapter for PreferencesAdapter {
+    fn read(&self) -> ai_config_sync::Result<Value> {
+        let state = self.0.state::<quick_window::ShortcutSettings>();
+        let _guard = state.updating.lock().map_err(|_| "SYNC_BUSY")?;
+        let directory = data_directory(&self.0).map_err(|_| "SYNC_CONFIG")?;
+        let current = crate::preferences::load(&directory).map_err(|_| "SYNC_CONFIG")?;
+        Ok(crate::config_sync::read(&current))
+    }
+    fn apply(&self, value: Value, expected: &str) -> ai_config_sync::Result<()> {
+        let state = self.0.state::<quick_window::ShortcutSettings>();
+        let _guard = state.updating.lock().map_err(|_| "SYNC_BUSY")?;
+        let directory = data_directory(&self.0).map_err(|_| "SYNC_CONFIG")?;
+        let current = crate::preferences::load(&directory).map_err(|_| "SYNC_CONFIG")?;
+        let next = crate::config_sync::merge(&current, value, expected)?;
+        commit_preferences(&self.0, &directory, next).map_err(|_| "SYNC_CONFIG")?;
+        Ok(())
+    }
+}
+
+fn commit_preferences(
+    handle: &tauri::AppHandle,
+    directory: &std::path::Path,
+    mut preferences: crate::preferences::Preferences,
+) -> Result<crate::preferences::Preferences> {
+    if !["en", "zh-CN"].contains(&preferences.language.as_str()) {
+        return Err(VaultError::new("VALIDATION", "无效语言"));
+    }
+    let previous = crate::preferences::load(directory)?;
+    preferences.quick_search_shortcut =
+        quick_window::validate_shortcut(&preferences.quick_search_shortcut)?;
+    if preferences.quick_search_shortcut.parse::<Shortcut>().ok() == "Alt+Shift+K".parse().ok() {
+        return Err(VaultError::new(
+            "SHORTCUT_UNAVAILABLE",
+            "此快捷键用于显示或隐藏主窗口 / This shortcut is reserved for the main window",
+        ));
+    }
+    quick_window::register(handle, &preferences.quick_search_shortcut)?;
+    if previous.auto_start != preferences.auto_start {
+        if let Err(error) = crate::preferences::configure_auto_start(preferences.auto_start) {
+            let _ = quick_window::register(handle, &previous.quick_search_shortcut);
+            return Err(error);
+        }
+    }
+    if let Err(error) = crate::preferences::save(directory, &preferences) {
+        let _ = quick_window::register(handle, &previous.quick_search_shortcut);
+        if previous.auto_start != preferences.auto_start {
+            let _ = crate::preferences::configure_auto_start(previous.auto_start);
+        }
+        return Err(error);
+    }
+    let _ = handle.emit("preferences-updated", &preferences);
+    Ok(preferences)
 }
 fn data_directory(handle: &tauri::AppHandle) -> std::result::Result<PathBuf, tauri::Error> {
     if cfg!(debug_assertions) {
@@ -127,42 +189,64 @@ pub(crate) fn dispatch(
     let directory = data_directory(handle)
         .map_err(|_| VaultError::new("DATA_DIRECTORY", "无法确定数据目录"))?;
     match command {
+        "config_sync" => {
+            let state = handle.state::<ConfigSync>();
+            let sync = state
+                .handle()
+                .map_err(|code| VaultError::new(&code, &code))?;
+            let result = match request["action"].as_str() {
+                Some("status") => sync.status(),
+                Some("run") => sync.sync_now(),
+                Some("enable") => request["enabled"]
+                    .as_bool()
+                    .ok_or_else(|| "SYNC_CONFIG".to_string())
+                    .and_then(|v| sync.set_enabled(v)),
+                Some("auto") => request["enabled"]
+                    .as_bool()
+                    .ok_or_else(|| "SYNC_CONFIG".to_string())
+                    .and_then(|v| sync.set_auto_sync(v)),
+                _ => Err("SYNC_CONFIG".into()),
+            };
+            result.map_err(|code| VaultError::new(&code, &code))
+        }
         "quick_window" => quick_window::window_command(handle, request),
         "quick_shortcut_status" => Ok(
             json!({"registered":handle.state::<quick_window::ShortcutSettings>().registered.lock().map(|v|v.is_some()).unwrap_or(false)}),
         ),
         "get_preferences" => serde_json::to_value(crate::preferences::load(&directory)?)
             .map_err(|_| VaultError::new("INTERNAL", "序列化失败")),
+        "entry_view" => {
+            if let Some(view) = request.get("view").and_then(Value::as_str) {
+                if !["table", "grid"].contains(&view) {
+                    return Err(VaultError::new("VALIDATION", "无效视图模式"));
+                }
+                let bytes = serde_json::to_vec(view)
+                    .map_err(|_| VaultError::new("INTERNAL", "序列化失败"))?;
+                crate::preferences::write_atomic(&directory, "entry-view.json", &bytes)?;
+                Ok(json!(view))
+            } else {
+                let view = std::fs::read(directory.join("entry-view.json"))
+                    .ok()
+                    .and_then(|bytes| serde_json::from_slice::<String>(&bytes).ok())
+                    .unwrap_or_default();
+                Ok(json!(if view == "grid" { "grid" } else { "table" }))
+            }
+        }
         "update_preferences" => {
             let _update = handle.state::<quick_window::ShortcutSettings>();
             let _guard = _update
                 .updating
                 .lock()
                 .map_err(|_| VaultError::new("INTERNAL", "设置正在更新"))?;
-            let mut preferences: crate::preferences::Preferences = serde_json::from_value(request)
+            let preferences: crate::preferences::Preferences = serde_json::from_value(request)
                 .map_err(|_| VaultError::new("VALIDATION", "无效桌面设置"))?;
-            if !["en", "zh-CN"].contains(&preferences.language.as_str()) {
-                return Err(VaultError::new("VALIDATION", "无效语言"));
-            }
-            let previous = crate::preferences::load(&directory)?;
-            preferences.quick_search_shortcut =
-                quick_window::validate_shortcut(&preferences.quick_search_shortcut)?;
-            quick_window::register(handle, &preferences.quick_search_shortcut)?;
-            if previous.auto_start != preferences.auto_start {
-                if let Err(error) = crate::preferences::configure_auto_start(preferences.auto_start)
-                {
-                    let _ = quick_window::register(handle, &previous.quick_search_shortcut);
-                    return Err(error);
+            let preferences = commit_preferences(handle, &directory, preferences)?;
+            drop(_guard);
+            if let Ok(sync) = handle.state::<ConfigSync>().handle() {
+                if let Err(code) = sync.local_changed() {
+                    let _ = handle.emit("vault-warning", code);
                 }
             }
-            if let Err(error) = crate::preferences::save(&directory, &preferences) {
-                let _ = quick_window::register(handle, &previous.quick_search_shortcut);
-                if previous.auto_start != preferences.auto_start {
-                    let _ = crate::preferences::configure_auto_start(previous.auto_start);
-                }
-                return Err(error);
-            }
-            let _ = handle.emit("preferences-updated", &preferences);
             Ok(json!(preferences))
         }
         "window_action" => {
@@ -262,11 +346,30 @@ fn development_port() -> u16 {
 }
 pub fn run() {
     let builder = tauri::Builder::default()
+        .plugin(tauri_plugin_single_instance::init(|app, args, _| {
+            if args.iter().any(|arg| arg == "--autostart" || arg == "--silent") {
+                return;
+            }
+            if let Some(window) = app.get_webview_window("main") {
+                let _ = window.show();
+                let _ = window.unminimize();
+                let _ = window.set_focus();
+            }
+        }))
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .manage(quick_window::ShortcutSettings::default())
         .plugin(
             tauri::plugin::Builder::<tauri::Wry>::new("local-boundary")
+                .on_event(|app, event| {
+                    if matches!(event, tauri::RunEvent::Exit) {
+                        if let Some(sync) = app.try_state::<ConfigSync>() {
+                            if let Ok(mut handle) = sync.0.lock() {
+                                *handle = Err("AGENT_UNAVAILABLE".into());
+                            }
+                        }
+                    }
+                })
                 .on_navigation(|_, url| local_navigation(url))
                 .on_page_load(|webview, payload| {
                     if payload.event() == tauri::webview::PageLoadEvent::Started {
@@ -324,6 +427,29 @@ pub fn run() {
             app.manage(state);
             let directory = data_directory(&handle)?;
             let preferences = crate::preferences::load(&directory).unwrap_or_default();
+            desktop_window::restore(&handle, &directory);
+            desktop_window::capture(&handle);
+            if preferences.auto_start && crate::preferences::configure_auto_start(true).is_err() {
+                let _ = handle.emit("vault-warning", "无法更新开机启动路径 / Could not update autostart registration");
+            }
+            if handle.global_shortcut().on_shortcut("Alt+Shift+K", |app, _, event| {
+                if event.state != ShortcutState::Pressed { return; }
+                with_service(app, |service| service.lock("shortcut"));
+                let _ = quick_window::hide(app);
+                if let Some(window) = app.get_webview_window("main") {
+                    if window.is_visible().unwrap_or(false) && !window.is_minimized().unwrap_or(false) {
+                        desktop_window::capture(app);
+                        desktop_window::save(app);
+                        let _ = window.hide();
+                    } else {
+                        let _ = window.show();
+                        let _ = window.unminimize();
+                        let _ = window.set_focus();
+                    }
+                }
+            }).is_err() {
+                let _ = handle.emit("vault-warning", "主窗口快捷键 Alt+Shift+K 注册失败 / Main window shortcut Alt+Shift+K is unavailable");
+            }
             if quick_window::register(&handle, &preferences.quick_search_shortcut).is_err() {
                 let _ = handle.emit("vault-warning", "快捷搜索快捷键注册失败，请在设置中更换 / Quick search shortcut is unavailable; choose another in Settings");
             }
@@ -331,7 +457,7 @@ pub fn run() {
                 menu::{Menu, MenuItem},
                 tray::{TrayIconBuilder, TrayIconEvent},
             };
-            let show = MenuItem::with_id(app, "show", "显示 / Show QuietKey", true, None::<&str>)?;
+            let show = MenuItem::with_id(app, "show", "显示 / Show quiet-key", true, None::<&str>)?;
             let lock = MenuItem::with_id(app, "lock", "锁定 / Lock", true, None::<&str>)?;
             let search = MenuItem::with_id(app, "quick", "快捷搜索 / Quick search", true, None::<&str>)?;
             let quit = MenuItem::with_id(app, "quit", "退出 / Quit", true, None::<&str>)?;
@@ -342,7 +468,7 @@ pub fn run() {
                 .clone();
             TrayIconBuilder::with_id("quietkey")
                 .icon(icon)
-                .tooltip("QuietKey · 静钥")
+                .tooltip("quiet-key · 提示词")
                 .menu(&menu)
                 .on_menu_event(|app, event| match event.id.as_ref() {
                     "show" => {
@@ -370,9 +496,19 @@ pub fn run() {
                     }
                 })
                 .build(app)?;
-            if !(preferences.silent_start || std::env::args().any(|a| a == "--silent")) {
+            if !(preferences.silent_start || std::env::args().any(|a| a == "--silent" || a == "--autostart")) {
                 window.show()?;
             }
+            app.manage(ConfigSync(std::sync::Mutex::new(ai_config_sync::start(
+                ai_config_sync::SyncOptions {
+                    app_id: "quietkey".into(),
+                    app_name: "quiet-key · 提示词".into(),
+                    config_id: "preferences".into(),
+                    label: "Desktop preferences".into(),
+                    state_dir: directory.join("config-sync"),
+                },
+                Arc::new(PreferencesAdapter(handle.clone())),
+            ))));
             if let Some(service) = &app.state::<BackendState>().service {
                 if crate::socket::start(handle.clone(), service.clone(), &directory).is_err() {
                     let _ = handle.emit(
@@ -384,6 +520,9 @@ pub fn run() {
             Ok(())
         })
         .on_window_event(|window, event| match event {
+            tauri::WindowEvent::Moved(_) | tauri::WindowEvent::Resized(_) if window.label() == "main" => {
+                desktop_window::capture(window.app_handle());
+            }
             tauri::WindowEvent::Focused(false) if window.label() == "main" => {
                 let handle = window.app_handle().clone();
                 let _ = window.run_on_main_thread(move || {
@@ -404,22 +543,26 @@ pub fn run() {
                     }
                 });
             }
-            tauri::WindowEvent::CloseRequested { api, .. } => {
+            tauri::WindowEvent::CloseRequested { api, .. } if window.label() == "main" => {
                 with_service(window, |s| s.lock("close"));
+                desktop_window::capture(window.app_handle());
+                desktop_window::save(window.app_handle());
+                api.prevent_close();
                 if data_directory(window.app_handle())
                     .ok()
                     .and_then(|p| crate::preferences::load(&p).ok())
                     .is_some_and(|p| p.close_to_tray)
                 {
-                    api.prevent_close();
                     let _ = window.hide();
+                } else {
+                    window.app_handle().exit(0);
                 }
             }
             _ => {}
         });
     match builder.build(tauri::generate_context!()) {
         Ok(app) => app.run(|handle,event| {
-            if matches!(event,tauri::RunEvent::ExitRequested{..}|tauri::RunEvent::Exit) { with_service(handle,|s|s.lock("exit")); }
+            if matches!(event,tauri::RunEvent::ExitRequested{..}|tauri::RunEvent::Exit) { desktop_window::save(handle); with_service(handle,|s|s.lock("exit")); }
             if matches!(event, tauri::RunEvent::Exit) { with_service(handle, |_| { if let Ok(directory) = data_directory(handle) { crate::socket::cleanup(&directory); } }); }
         }),
         Err(_) => eprintln!("QuietKey could not start its native window. Check the documented platform runtime requirements."),

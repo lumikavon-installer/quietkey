@@ -106,6 +106,62 @@ it("desktop preferences persist language without discarding other options", asyn
     await screen.findByRole("button", { name: /全部条目/ }),
   ).toBeInTheDocument();
 });
+it("configuration sync updates clean preferences while preserving a dirty shortcut draft", async () => {
+  const { user, bridge } = await open();
+  const requests: unknown[] = [];
+  bridge.hooks.set("config_sync", async (request) => {
+    requests.push(request);
+    return {
+      registered: true,
+      enabled: true,
+      auto_sync: false,
+      manager_auto_sync: false,
+      last_synced_at: null,
+      error_code: "AGENT_UNAVAILABLE",
+      running: false,
+    };
+  });
+  bridge.hooks.set("update_preferences", async (request) => request);
+  await user.click(screen.getByRole("button", { name: "Settings" }));
+  expect(await screen.findByText("AGENT_UNAVAILABLE")).toBeInTheDocument();
+  const next = {
+    autoStart: true,
+    silentStart: true,
+    closeToTray: true,
+    language: "en" as const,
+    quickSearchShortcut: "Ctrl+Alt+J",
+  };
+  await act(async () => applyPreferences(next));
+  expect(screen.getByLabelText("Quick search shortcut")).toHaveValue(
+    "Ctrl+Alt+J",
+  );
+  fireEvent.change(screen.getByLabelText("Quick search shortcut"), {
+    target: { value: "Ctrl+Shift+M" },
+  });
+  await act(async () =>
+    applyPreferences({
+      ...next,
+      silentStart: false,
+      quickSearchShortcut: "Ctrl+Alt+L",
+    }),
+  );
+  expect(screen.getByLabelText("Quick search shortcut")).toHaveValue(
+    "Ctrl+Shift+M",
+  );
+  await user.click(screen.getByRole("button", { name: "Sync now" }));
+  await user.click(
+    screen.getByRole("checkbox", { name: "Participate in automatic sync" }),
+  );
+  expect(requests).toContainEqual({ action: "run", enabled: undefined });
+  expect(requests).toContainEqual({ action: "auto", enabled: true });
+  await user.click(screen.getByRole("button", { name: "Save settings" }));
+  expect(
+    screen.getByRole("checkbox", { name: "Start silently in the tray" }),
+  ).not.toBeChecked();
+  expect(
+    screen.getByRole("checkbox", { name: "Start at login" }),
+  ).toBeChecked();
+});
 it("native updates refresh the unlocked snapshot, and lock removes quick search", async () => {
   const { bridge, session } = await open();
   bridge.snapshot = { ...bridge.snapshot, name: "Updated over socket" };

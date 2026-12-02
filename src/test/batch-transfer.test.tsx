@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, it } from "vitest";
 import { App } from "../App";
@@ -38,11 +38,13 @@ it("batch selection cancels safely and deletes once after confirmation", async (
 it("grid selection carries into table view and clears without deleting", async () => {
   const { bridge, user } = await open();
   await user.click(screen.getByRole("button", { name: "Grid" }));
+  await waitFor(() => expect(bridge.entryView).toBe("grid"));
   await user.click(
     screen.getByRole("checkbox", { name: "Select Fictional Mail" }),
   );
   expect(screen.getByText("1 selected")).toBeInTheDocument();
   await user.click(screen.getByRole("button", { name: "Table" }));
+  await waitFor(() => expect(bridge.entryView).toBe("table"));
   expect(
     screen.getByRole("checkbox", { name: "Select Fictional Mail" }),
   ).toBeChecked();

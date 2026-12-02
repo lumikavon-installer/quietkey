@@ -1,4 +1,4 @@
-# QuietKey 静钥 · 0.2.2
+# quiet-key 提示词 · 0.2.2
 
 **Windows 优先、Linux 桌面目标；macOS 当前 fail-closed，不支持使用。** 这是全新重建版，不是已丢失的 0.1 ZIP；原包的测试结论没有沿用。源码包含真实本地加密引擎、桌面适配层和 13 个 React 界面，不需要远程服务。当前已完成下列源码分层验证，**请先用虚构数据测试，不要把候选当成已完成原生安全验收的正式产品**。准确状态见 [候选状态](CANDIDATE_STATUS.md) 和 [验证记录](docs/VERIFICATION.md)。Windows 实机、完整原生 GUI、系统剪贴板和睡眠/系统锁联动仍待目标环境验收；六小时实质开发要求尚未确认满足。
 
@@ -14,13 +14,15 @@
 
 ## 环境与启动
 
-新增无边框窗口、托盘、启动偏好、手势解锁、Ctrl+P 快速搜索、密码复制 30 秒清理和本地 Unix socket 自动化。使用说明及边界见 [桌面功能说明](docs/DESKTOP_FEATURES.md)，完整操作 skill 见 [skills/quietkey](skills/quietkey/SKILL.md)。
+包含无边框窗口、托盘、启动偏好、手势解锁、Ctrl+P 快速搜索、密码复制 30 秒清理和本地 Unix socket 自动化。使用说明及边界见 [桌面功能说明](docs/DESKTOP_FEATURES.md)，CLI 用法见 [quiet-key-cli](docs/quiet-key-cli.md)，完整操作 skill 见 [skills/quietkey](skills/quietkey/SKILL.md)。
 
 `Ctrl+Alt+K` 可显示或隐藏独立快捷搜索窗口，每次打开先用手势、PIN 或主密码认证；输入任意字符后选择结果，复制密码、用户名或网址，并可打开网址。窗口内 Enter 复制密码、Shift+Enter 复制用户名、Alt+Enter 复制网址、Ctrl+Enter 打开网址。全局快捷键可在“设置 → 常规”修改，托盘菜单也提供入口。该只读认证会话独立于主窗口，隐藏后重新打开需再次认证。
 
+`Alt+Shift+K` 显示或隐藏主窗口并锁定密码库；关闭窗口默认收起至托盘。设置中启用开机自启动后，系统登录时静默进入托盘；也可以单独启用所有启动均静默。窗口位置、尺寸和列表或网格视图保存在本机。
+
 “设置 → 解锁方式”支持密码、手势和 PIN。PIN 为 4–12 位数字，设置时验证主密码并重复确认；错误后需要主密码，修改主密码和恢复密码库后清除 PIN。Windows 安装包在启动安装向导前提供简体中文 / English 选择。
 
-需要 Node.js **24.19+**、npm、Rust stable。此次重新验证使用 Rust **1.99.1**。版本以 `package-lock.json` / `Cargo.lock` 固定；不要手工删锁文件后把新依赖结果当成已验证版本。
+需要 Node.js **24.19+**、npm、Rust stable 和相邻目录 `../2-ai-config-manager` 中的 Rust 同步桥。版本以 `package-lock.json` / `Cargo.lock` 固定；不要手工删锁文件后把新依赖结果当成已验证版本。
 
 Windows 建议受支持的 Windows 10/11 x64，安装 Microsoft C++ Build Tools 的桌面 C++ 工作负载和 WebView2 Runtime；Linux 需要 GTK 3、WebKitGTK 4.1 开发/运行时、编译器等。按 [Tauri 官方系统前置条件](https://v2.tauri.app/start/prerequisites/) 安装。私密 WebView 的实际读回检查不通过时，应用拒绝打开库。macOS 即使可编译也会拒绝初始化。
 
@@ -39,7 +41,7 @@ npm run tauri -- dev
 npm run tauri -- build --no-bundle
 ```
 
-构建本机平台安装包，可明确选择一种：Windows `npm run tauri -- build --bundles nsis`；Linux `npm run tauri -- build --bundles deb`。这些是复现命令，是否已执行见验证记录；源码包不是签名安装程序。
+构建本机平台安装包：Windows `npm run tauri -- build --bundles nsis --config src-tauri/tauri.package.windows.json`；Linux `npm run tauri -- build --bundles deb --config src-tauri/tauri.package.linux.json`。打包前会构建 CLI；Windows 安装需要管理员权限并将 CLI 放入 System32，Linux deb 将其放入 `/usr/local/bin`。源码包不是签名安装程序。
 
 `source scripts/env.sh` 只是 Bash 环境便利入口，优先使用标准已安装 Rust。云端可选用户目录 Linux 开发 sysroot 见 [环境记录](docs/LINUX_ENV_RECOVERY.md)，不是可分发运行时，也不替代系统完整依赖。
 

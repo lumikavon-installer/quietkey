@@ -1,0 +1,7 @@
+{
+  "bundle": {
+    "resources": {
+      "../target/release/quietkey-cli.exe": "quietkey-cli.exe"
+    }
+  }
+}

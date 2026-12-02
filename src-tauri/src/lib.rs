@@ -1,4 +1,5 @@
 pub mod clipboard;
+pub mod config_sync;
 #[cfg(feature = "desktop")]
 mod desktop;
 mod gesture;

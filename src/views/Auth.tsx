@@ -187,9 +187,9 @@ export function Auth({
     <main className="auth-shell">
       <aside className="auth-aside">
         <div className="brand">
-          <span className="brand-mark">q</span>
+          <span className="brand-mark">KEY</span>
           <span>
-            QuietKey <small>静钥</small>
+            quiet-key <small>提示词</small>
           </span>
         </div>
         <div className="auth-art" aria-hidden="true">

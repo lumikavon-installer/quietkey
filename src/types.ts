@@ -125,7 +125,23 @@ export interface SecurityReport {
   old: string[];
 }
 /** Every native command takes zero arguments or a single `request` object. */
+export interface ConfigSyncStatus {
+  registered: boolean;
+  enabled: boolean;
+  auto_sync: boolean;
+  manager_auto_sync: boolean;
+  last_synced_at: string | null;
+  error_code: string | null;
+  running: boolean;
+}
 export interface CommandMap {
+  config_sync: {
+    request: {
+      action: "status" | "run" | "enable" | "auto";
+      enabled?: boolean;
+    };
+    response: ConfigSyncStatus;
+  };
   quick_window: {
     request: { action: "toggle" | "hide" | "drag" };
     response: null;
@@ -154,6 +170,10 @@ export interface CommandMap {
   quick_activity: { request: undefined; response: null };
   quick_open_url: { request: { id: string }; response: null };
   get_preferences: { request: undefined; response: Preferences };
+  entry_view: {
+    request: { view?: "table" | "grid" };
+    response: "table" | "grid";
+  };
   update_preferences: { request: Preferences; response: Preferences };
   window_action: {
     request: {

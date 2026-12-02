@@ -1,5 +1,6 @@
 [package]
 name = "quietkey-desktop"
+default-run = "quietkey-desktop"
 version.workspace = true
 edition.workspace = true
 license-file.workspace = true
@@ -8,18 +9,23 @@ name = "quietkey_desktop"
 crate-type = ["rlib", "staticlib", "cdylib"]
 [features]
 default = []
-desktop = ["dep:tauri", "dep:tauri-build", "dep:tauri-plugin-dialog", "dep:tauri-plugin-global-shortcut", "dep:arboard", "dep:webkit2gtk", "dep:webview2-com", "dep:windows"]
+desktop = ["dep:tauri", "dep:tauri-build", "dep:tauri-plugin-dialog", "dep:tauri-plugin-global-shortcut", "dep:tauri-plugin-single-instance", "dep:arboard", "dep:webkit2gtk", "dep:webview2-com", "dep:windows"]
 [[bin]]
 name = "quietkey-desktop"
 path = "src/main.rs"
 required-features = ["desktop"]
+[[bin]]
+name = "quietkey-cli"
+path = "src/bin/quiet-key-cli.rs"
 [build-dependencies]
 tauri-build = { version = "2", features = [], optional = true }
 [dependencies]
+ai-config-sync = { path = "../../2-ai-config-manager/integrations/rust" }
 quietkey-core = { path = "../crates/vault-core" }
 tauri = { version = "2", features = ["tray-icon"], optional = true }
 tauri-plugin-dialog = { version = "2", optional = true }
 tauri-plugin-global-shortcut = { version = "=2.4.1", optional = true }
+tauri-plugin-single-instance = { version = "2", optional = true }
 arboard = { version = "3", optional = true }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"

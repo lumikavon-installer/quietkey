@@ -261,7 +261,7 @@ export function QuickAccess({ bridge = nativeBridge }: { bridge?: Bridge }) {
                 .catch(() => {});
           }}
         >
-          QuietKey · {t("Quick search", "快捷搜索")}
+          quiet-key · {t("Quick search", "快捷搜索")}
         </span>
         <button
           className="icon-button"
@@ -442,8 +442,8 @@ export function QuickAccess({ bridge = nativeBridge }: { bridge?: Bridge }) {
               ) : !exists ? (
                 <p className="quick-auth-description">
                   {t(
-                    "Create a vault in the main QuietKey window first.",
-                    "请先在静钥主窗口创建密码库。",
+                    "Create a vault in the main quiet-key window first.",
+                    "请先在提示词主窗口创建密码库。",
                   )}
                 </p>
               ) : (

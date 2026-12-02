@@ -56,6 +56,29 @@ function Workspace({
   const [quickSearch, setQuickSearch] = useState(false);
   const [groupsExpanded, setGroupsExpanded] = useState(true);
   const [entryView, setEntryView] = useState<"table" | "grid">("table");
+  const viewChanged = useRef(false);
+  const viewWrites = useRef(Promise.resolve());
+  useEffect(() => {
+    let active = true;
+    void session
+      .read("entry_view", {})
+      .then((view) => {
+        if (active && !viewChanged.current && view) setEntryView(view);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [session]);
+  function changeEntryView(view: "table" | "grid") {
+    viewChanged.current = true;
+    setEntryView(view);
+    viewWrites.current = viewWrites.current
+      .then(async () => {
+        await session.read("entry_view", { view });
+      })
+      .catch(() => {});
+  }
   const groupCounts = new Map<string | null, number>();
   for (const item of snapshot.entries)
     groupCounts.set(item.groupId, (groupCounts.get(item.groupId) ?? 0) + 1);
@@ -351,7 +374,7 @@ function Workspace({
               initialSelected={entry}
               initialAction={entryShortcut}
               view={entryView}
-              onViewChange={setEntryView}
+              onViewChange={changeEntryView}
             />
           ) : page === "groups" ? (
             <Groups
@@ -424,11 +447,11 @@ function AppContent({ session: provided }: { session?: VaultSession }) {
     return (
       <main className="desktop-required">
         <div className="brand">
-          <span className="brand-mark">q</span>QuietKey · 静钥
+          <span className="brand-mark">KEY</span>quiet-key · 提示词
         </div>
         <h1>Your vault belongs on your device.</h1>
         <p>
-          Open QuietKey in the desktop application to create or unlock a local
+          Open quiet-key in the desktop application to create or unlock a local
           encrypted vault.
         </p>
         <p>
@@ -441,7 +464,7 @@ function AppContent({ session: provided }: { session?: VaultSession }) {
     return (
       <main className="desktop-required">
         <div className="brand">
-          <span className="brand-mark">q</span>QuietKey
+          <span className="brand-mark">KEY</span>quiet-key · 提示词
         </div>
         <h1>We could not safely connect.</h1>
         <Notice>{state.error}</Notice>
@@ -473,7 +496,7 @@ function AppContent({ session: provided }: { session?: VaultSession }) {
       )}
       {state.phase === "initializing" ? (
         <main className="loading-screen">
-          <div className="brand-mark">q</div>
+          <div className="brand-mark">KEY</div>
           <p role="status">
             {t("Preparing your private space…", "正在准备私密空间…")}
           </p>

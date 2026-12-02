@@ -121,7 +121,7 @@ describe("Help review: documented shortcuts and narrow navigation", () => {
       "Your master password",
       "Backups that help",
       "Local does not mean invulnerable",
-      "About QuietKey · 静钥",
+      "About quiet-key · 提示词",
     ]) {
       expect(
         screen.getByRole("heading", { name, level: 2 }),

@@ -109,8 +109,9 @@ pub fn configure_auto_start(enabled: bool) -> Result<()> {
                 .replace('\\', "\\\\")
                 .replace('"', "\\\"")
                 .replace('`', "\\`")
-                .replace('$', "\\$");
-            write_atomic(&target, "quietkey.desktop", format!("[Desktop Entry]\nType=Application\nName=QuietKey\nExec=\"{escaped}\" --autostart\n").as_bytes())?;
+                .replace('$', "\\$")
+                .replace('%', "%%");
+            write_atomic(&target, "quietkey.desktop", format!("[Desktop Entry]\nType=Application\nName=quiet-key · 提示词\nExec=\"{escaped}\" --autostart\n").as_bytes())?;
         } else if target.join("quietkey.desktop").exists() {
             std::fs::remove_file(target.join("quietkey.desktop")).map_err(|_| failure())?;
         }

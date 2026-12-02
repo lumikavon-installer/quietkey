@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { ConfigSync } from "./ConfigSync";
 import { applyPreferences, useLanguage, usePreferences } from "../desktop";
 import { Field, Modal, Notice, useTask } from "../ui";
 import { Pattern } from "../Pattern";
@@ -8,8 +9,12 @@ import type { UnlockMethod } from "../types";
 export function DesktopSettings({ session }: { session: VaultSession }) {
   const current = usePreferences();
   const [preferences, setPreferences] = useState(current);
+  const baseline = useRef(current);
   useEffect(() => {
-    setPreferences(current);
+    if (JSON.stringify(preferences) === JSON.stringify(baseline.current)) {
+      setPreferences(current);
+      baseline.current = current;
+    }
   }, [current]);
   const t = useLanguage();
   const task = useTask();
@@ -31,11 +36,17 @@ export function DesktopSettings({ session }: { session: VaultSession }) {
         onSubmit={(e) => {
           e.preventDefault();
           void task.run(async () => {
-            const result = await session.read(
-              "update_preferences",
+            const merged = { ...current };
+            for (const key of Object.keys(
               preferences,
-            );
+            ) as (keyof typeof preferences)[]) {
+              if (preferences[key] !== baseline.current[key])
+                Object.assign(merged, { [key]: preferences[key] });
+            }
+            const result = await session.read("update_preferences", merged);
             if (result) {
+              baseline.current = result;
+              setPreferences(result);
               applyPreferences(result);
               setRegistered(true);
               setSaved(true);
@@ -161,6 +172,7 @@ export function DesktopSettings({ session }: { session: VaultSession }) {
         )}
       </form>
       <Notice>{task.error}</Notice>
+      <ConfigSync session={session} />
     </section>
   );
 }
