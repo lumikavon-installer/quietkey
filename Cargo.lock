@@ -3198,7 +3198,7 @@ dependencies = [
 
 [[package]]
 name = "quietkey-core"
-version = "0.2.3"
+version = "0.2.4"
 dependencies = [
  "argon2",
  "chacha20poly1305",
@@ -3222,7 +3222,7 @@ dependencies = [
 
 [[package]]
 name = "quietkey-desktop"
-version = "0.2.3"
+version = "0.2.4"
 dependencies = [
  "ai-config-sync",
  "arboard",
