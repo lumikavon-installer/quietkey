@@ -1,26 +1,27 @@
 # Desktop preference synchronization
 
-quiet-key registers `quietkey:preferences` at startup using the sibling
-`2-ai-config-manager/integrations/rust` crate. Keep that repository next to this
-one when building, including in CI. The Settings page provides Sync now,
-enabled/automatic controls, registration, manager schedule status, last sync,
-and fixed error codes. Automatic participation belongs to this application;
-the manager still controls the schedule.
+quiet-key registers `quietkey:preferences` through the sibling
+`2-ai-config-manager/integrations/rust` crate. Build with the two updated
+checkouts side by side. The header shows connection, progress, pending changes,
+success or failure. Settings → Sync shows registration and the last successful
+run, and provides Sync now and participation controls. The manager owns the
+repository and the automatic schedule.
 
 Only `language`, `silentStart`, `closeToTray` and `quickSearchShortcut` are
-exported. `autoStart`, vault data/settings, unlock credentials and permission
-grants remain local. Both the callback and ordinary preference saves use
-`ShortcutSettings::updating`, including digest comparison, shortcut registration
-and atomic preference persistence. Callbacks emit `preferences-updated`.
-An open dirty form retains its draft; saving merges its changed fields into the
-latest preferences. Metadata lives under the local app data `config-sync`
-directory. The bridge is released at process exit.
+exported. Login launch, the main-window shortcut, window placement, entry view
+and the vault are local settings. The callback compares the current digest
+under the same lock that guards atomic preference saves. Settings submit only
+fields edited by the user. A saved update refreshes the desktop and open forms.
+Version metadata lives in the local app data `config-sync` directory.
 
-The manager selects the newer timestamped snapshot and checks the local digest
-before applying it. The bridge retries registration while the manager is absent;
-the manager's own automation settings and configured repository determine when
-sync runs. This application currently stores preferences as JSON and does not
-have a `config.yaml` file; no arbitrary YAML file is registered or synchronized.
+The manager selects the newer timestamped snapshot. On first use, existing
+portable edits use the preference file's modification time, capped at the
+current time. Untouched defaults start at the Unix epoch. If both sides have
+that baseline timestamp, the existing remote snapshot wins. Imported versions
+retain the remote timestamp. The journal records the post-normalization digest,
+so a concurrent local save cannot inherit an unrelated remote timestamp.
+Registration retries while the manager is absent and after it restarts. Both
+products use filesystem-path AF_UNIX on supported Windows and Linux hosts.
 
 Focused tests use temporary preferences and a synthetic vault sentinel:
 

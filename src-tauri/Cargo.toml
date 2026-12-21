@@ -15,7 +15,7 @@ name = "quietkey-desktop"
 path = "src/main.rs"
 required-features = ["desktop"]
 [[bin]]
-name = "quietkey-cli"
+name = "quiet-key-cli"
 path = "src/bin/quiet-key-cli.rs"
 [build-dependencies]
 tauri-build = { version = "2", features = [], optional = true }
@@ -43,6 +43,7 @@ tempfile = "3"
 webkit2gtk = { version = "=2.0.2", features = ["v2_16"], optional = true }
 [target.'cfg(windows)'.dependencies]
 uds_windows = "1.2"
-windows-sys = { version = "0.61", features = ["Win32_Security_Cryptography", "Win32_System_Memory"] }
+winreg = "0.56"
+windows-sys = { version = "0.61", features = ["Win32_Security_Cryptography", "Win32_System_Memory", "Win32_UI_WindowsAndMessaging"] }
 webview2-com = { version = "=0.39.1", optional = true }
 windows = { version = "=0.62.2", features = ["Win32_Foundation"], optional = true }

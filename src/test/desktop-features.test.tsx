@@ -85,7 +85,10 @@ it("desktop preferences persist language without discarding other options", asyn
   let saved: unknown;
   bridge.hooks.set("update_preferences", async (request) => {
     saved = request;
-    return request;
+    return {
+      ...bridge.preferences,
+      ...(request as { changes: object }).changes,
+    };
   });
   await user.click(screen.getByRole("button", { name: "Settings" }));
   await user.selectOptions(screen.getByLabelText("Language"), "zh-CN");
@@ -95,11 +98,7 @@ it("desktop preferences persist language without discarding other options", asyn
   await user.click(screen.getByRole("button", { name: "Save settings" }));
   await waitFor(() =>
     expect(saved).toEqual({
-      autoStart: false,
-      silentStart: true,
-      closeToTray: true,
-      language: "zh-CN",
-      quickSearchShortcut: "Ctrl+Alt+K",
+      changes: { silentStart: true, language: "zh-CN" },
     }),
   );
   expect(
@@ -121,9 +120,10 @@ it("configuration sync updates clean preferences while preserving a dirty shortc
       running: false,
     };
   });
-  bridge.hooks.set("update_preferences", async (request) => request);
   await user.click(screen.getByRole("button", { name: "Settings" }));
+  await user.click(screen.getByRole("tab", { name: "Sync" }));
   expect(await screen.findByText("AGENT_UNAVAILABLE")).toBeInTheDocument();
+  await user.click(screen.getByRole("tab", { name: "General" }));
   const next = {
     autoStart: true,
     silentStart: true,
@@ -138,22 +138,25 @@ it("configuration sync updates clean preferences while preserving a dirty shortc
   fireEvent.change(screen.getByLabelText("Quick search shortcut"), {
     target: { value: "Ctrl+Shift+M" },
   });
-  await act(async () =>
-    applyPreferences({
+  await act(async () => {
+    bridge.preferences = {
       ...next,
       silentStart: false,
       quickSearchShortcut: "Ctrl+Alt+L",
-    }),
-  );
+    };
+    applyPreferences(bridge.preferences);
+  });
   expect(screen.getByLabelText("Quick search shortcut")).toHaveValue(
     "Ctrl+Shift+M",
   );
+  await user.click(screen.getByRole("tab", { name: "Sync" }));
   await user.click(screen.getByRole("button", { name: "Sync now" }));
   await user.click(
     screen.getByRole("checkbox", { name: "Participate in automatic sync" }),
   );
   expect(requests).toContainEqual({ action: "run", enabled: undefined });
   expect(requests).toContainEqual({ action: "auto", enabled: true });
+  await user.click(screen.getByRole("tab", { name: "General" }));
   await user.click(screen.getByRole("button", { name: "Save settings" }));
   expect(
     screen.getByRole("checkbox", { name: "Start silently in the tray" }),
@@ -179,7 +182,10 @@ it("records a quick search shortcut and preserves the saved value when registrat
   let saved: unknown;
   bridge.hooks.set("update_preferences", async (request) => {
     saved = request;
-    return request;
+    return {
+      ...bridge.preferences,
+      ...(request as { changes: object }).changes,
+    };
   });
   await user.click(screen.getByRole("button", { name: "Settings" }));
   const shortcut = screen.getByLabelText("Quick search shortcut");
@@ -200,8 +206,7 @@ it("records a quick search shortcut and preserves the saved value when registrat
   expect(shortcut).toHaveValue("Ctrl+Alt+J");
   await user.click(screen.getByRole("button", { name: "Save settings" }));
   expect(saved).toMatchObject({
-    quickSearchShortcut: "Ctrl+Alt+J",
-    closeToTray: true,
+    changes: { quickSearchShortcut: "Ctrl+Alt+J" },
   });
   bridge.hooks.set("update_preferences", async () => {
     throw { code: "SHORTCUT_UNAVAILABLE", message: "Shortcut unavailable" };

@@ -6,10 +6,12 @@ import {
   useSyncExternalStore,
 } from "react";
 import { isDesktop, nativeBridge } from "./bridge";
+import { BrandMark } from "./BrandMark";
 import { VaultSession } from "./session";
 import { Auth } from "./views/Auth";
 import { Entries } from "./views/Entries";
 import { ImportView } from "./views/Import";
+import { ConfigSyncProvider, SyncIndicator } from "./views/ConfigSync";
 import {
   Backups,
   Generator,
@@ -34,16 +36,16 @@ type Page =
   | "security"
   | "settings"
   | "help";
-const navigation: { id: Page; icon: string; label: string }[] = [
-  { id: "entries", icon: "▦", label: "All entries" },
-  { id: "favorites", icon: "☆", label: "Favorites" },
-  { id: "groups", icon: "▱", label: "Groups" },
-  { id: "generator", icon: "✳", label: "Password generator" },
-  { id: "import", icon: "↙", label: "Import" },
-  { id: "backups", icon: "◴", label: "Backups" },
-  { id: "security", icon: "◇", label: "Security check" },
-  { id: "settings", icon: "⚙", label: "Settings" },
-  { id: "help", icon: "?", label: "Help & about" },
+const navigation: { id: Page; label: string }[] = [
+  { id: "entries", label: "All entries" },
+  { id: "favorites", label: "Favorites" },
+  { id: "groups", label: "Groups" },
+  { id: "generator", label: "Password generator" },
+  { id: "import", label: "Import" },
+  { id: "backups", label: "Backups" },
+  { id: "security", label: "Security check" },
+  { id: "settings", label: "Settings" },
+  { id: "help", label: "Help & about" },
 ];
 function Workspace({
   session,
@@ -238,24 +240,33 @@ function Workspace({
           </button>
         </div>
         <div className="vault-identity">
-          <span className="vault-dot" />
-          <span>{snapshot.name}</span>
-          <span className="badge">{t("LOCAL", "本地")}</span>
+          <BrandMark className="vault-mark" />
+          <div className="vault-identity-name">
+            <strong>{snapshot.name}</strong>
+            <small>{t("Local vault", "本地密码库")}</small>
+          </div>
         </div>
-        <p className="nav-label">{t("YOUR VAULT", "我的密码库")}</p>
         <nav>
           {navigation.map((item, index) => (
             <Fragment key={item.id}>
+              {index === 0 && (
+                <p className="nav-label">{t("Collection", "条目库")}</p>
+              )}
+              {index === 3 && (
+                <p className="nav-label nav-heading">{t("Tools", "工具")}</p>
+              )}
+              {index === 7 && (
+                <p className="nav-label nav-heading">
+                  {t("Application", "应用")}
+                </p>
+              )}
               <div className="nav-item-wrap">
                 <button
-                  className={`nav-item ${page === item.id && !group ? "active" : ""} ${index === 3 || index === 7 ? "nav-divider" : ""}`}
+                  className={`nav-item ${page === item.id && !group ? "active" : ""}`}
                   key={item.id}
                   onClick={() => navigate(item.id)}
                   aria-current={page === item.id && !group ? "page" : undefined}
                 >
-                  <span className="nav-icon" aria-hidden="true">
-                    {item.icon}
-                  </span>
                   {t(item.label, labels[item.id])}
                   {item.id === "entries" && (
                     <span className="nav-count">{snapshot.entries.length}</span>
@@ -316,14 +327,6 @@ function Workspace({
           ))}
         </nav>
         <div className="sidebar-footer">
-          <div className="private-note">
-            <span aria-hidden="true">◇</span>
-            <span>
-              {t("Only on this device", "仅保存在本设备")}
-              <br />
-              <small>{t("No cloud. No noise.", "无需云端，安心使用。")}</small>
-            </span>
-          </div>
           <button
             className="button secondary"
             onClick={() => void session.lock()}
@@ -342,10 +345,10 @@ function Workspace({
             aria-controls="vault-navigation"
             onClick={() => setMenu(true)}
           >
-            ☰
+            {t("Menu", "菜单")}
           </button>
           <span className="breadcrumb">
-            {t("Your quiet space", "我的密码库")} <span>/</span>{" "}
+            {t("Vault", "密码库")} <span aria-hidden="true">/</span>{" "}
             {group
               ? t("Group", "分组")
               : t(
@@ -357,12 +360,6 @@ function Workspace({
             <span /> {t("Encrypted & local", "本地加密")}
           </span>
         </header>
-        <button
-          className="quick-search-trigger"
-          onClick={() => setQuickSearch(true)}
-        >
-          {t("Quick search", "快速搜索")} <kbd>Ctrl P</kbd>
-        </button>
         <div className="page-content">
           {page === "entries" || page === "favorites" ? (
             <Entries
@@ -424,11 +421,12 @@ function Workspace({
   );
 }
 export function App(props: { session?: VaultSession }) {
+  if (!props.session && !isDesktop()) return <AppContent {...props} />;
   return (
-    <>
-      <DesktopChrome />
+    <ConfigSyncProvider session={props.session ?? defaultSession}>
+      <DesktopChrome status={<SyncIndicator />} />
       <AppContent {...props} />
-    </>
+    </ConfigSyncProvider>
   );
 }
 function AppContent({ session: provided }: { session?: VaultSession }) {
@@ -447,7 +445,8 @@ function AppContent({ session: provided }: { session?: VaultSession }) {
     return (
       <main className="desktop-required">
         <div className="brand">
-          <span className="brand-mark">KEY</span>quiet-key · 提示词
+          <BrandMark />
+          {t("quiet-key", "密钥管家")}
         </div>
         <h1>Your vault belongs on your device.</h1>
         <p>
@@ -464,7 +463,8 @@ function AppContent({ session: provided }: { session?: VaultSession }) {
     return (
       <main className="desktop-required">
         <div className="brand">
-          <span className="brand-mark">KEY</span>quiet-key · 提示词
+          <BrandMark />
+          {t("quiet-key", "密钥管家")}
         </div>
         <h1>We could not safely connect.</h1>
         <Notice>{state.error}</Notice>
@@ -496,7 +496,7 @@ function AppContent({ session: provided }: { session?: VaultSession }) {
       )}
       {state.phase === "initializing" ? (
         <main className="loading-screen">
-          <div className="brand-mark">KEY</div>
+          <BrandMark />
           <p role="status">
             {t("Preparing your private space…", "正在准备私密空间…")}
           </p>

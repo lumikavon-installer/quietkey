@@ -240,6 +240,24 @@ impl AppService {
         result?;
         Ok(Value::Null)
     }
+    pub(super) fn quick_entry_notes(&self, request: Value) -> Result<Value> {
+        let request: Id = parse(request)?;
+        let mut quick = mutex(&self.quick)?;
+        self.quick_check(&quick)?;
+        let session = quick.session.as_mut().ok_or_else(auth_required)?;
+        let entry = session
+            .data
+            .entries
+            .iter()
+            .find(|entry| entry.id == request.id)
+            .ok_or_else(|| error("NOT_FOUND", "条目不存在 / Entry not found"))?;
+        let notes = json!(entry.notes);
+        if session.generation != self.control.generation() {
+            return Err(auth_required());
+        }
+        session.activity = Instant::now();
+        Ok(notes)
+    }
     pub(super) fn quick_open_url(&self, request: Value) -> Result<Value> {
         let r: Id = parse(request)?;
         let mut quick = mutex(&self.quick)?;

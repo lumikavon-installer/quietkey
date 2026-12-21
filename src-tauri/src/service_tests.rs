@@ -94,6 +94,13 @@ fn quick_search_requires_separate_auth_and_does_not_unlock_main_vault() {
     f.service.quick_begin().unwrap();
     assert_eq!(
         f.service
+            .dispatch("quick_entry_notes", json!({"id":id}))
+            .unwrap_err()
+            .code,
+        "QUICK_AUTH_REQUIRED"
+    );
+    assert_eq!(
+        f.service
             .dispatch("quick_search", json!({"query":"邮箱"}))
             .unwrap_err()
             .code,
@@ -129,6 +136,12 @@ fn quick_search_requires_separate_auth_and_does_not_unlock_main_vault() {
         assert!(result["entries"][0].get("password").is_none());
         assert!(!result.to_string().contains("fictional-secret-only"));
     }
+    assert_eq!(
+        f.service
+            .dispatch("quick_entry_notes", json!({"id":id}))
+            .unwrap(),
+        "notes"
+    );
     for (field, expected) in [
         ("password", "fictional-secret-only"),
         ("username", "fake-user"),
@@ -140,6 +153,13 @@ fn quick_search_requires_separate_auth_and_does_not_unlock_main_vault() {
         assert_eq!(*f.clipboard.lock().unwrap(), expected);
     }
     f.service.quick_hide();
+    assert_eq!(
+        f.service
+            .dispatch("quick_entry_notes", json!({"id":id}))
+            .unwrap_err()
+            .code,
+        "QUICK_AUTH_REQUIRED"
+    );
     assert_eq!(*f.clipboard.lock().unwrap(), "https://example.invalid");
     f.service.quick_begin().unwrap();
     assert_eq!(

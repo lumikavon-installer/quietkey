@@ -9,6 +9,7 @@ import {
 } from "react";
 import type { ReactElement, ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { BrandMark } from "./BrandMark";
 import { errorOf } from "./session";
 import { useLanguage } from "./desktop";
 import { localizeMessage } from "./messages";
@@ -130,7 +131,7 @@ export function Heading({
   children,
   actions,
 }: {
-  eyebrow: string;
+  eyebrow?: string;
   title: string;
   children?: ReactNode;
   actions?: ReactNode;
@@ -138,7 +139,7 @@ export function Heading({
   return (
     <header className="page-heading">
       <div>
-        <p className="eyebrow">{eyebrow}</p>
+        {eyebrow && <p className="eyebrow">{eyebrow}</p>}
         <h1 className="page-title">{title}</h1>
         {children && <p className="subtitle">{children}</p>}
       </div>
@@ -157,9 +158,7 @@ export function Empty({
 }) {
   return (
     <div className="empty">
-      <div className="empty-symbol" aria-hidden="true">
-        ◇
-      </div>
+      <BrandMark className="empty-symbol" />
       <h2>{title}</h2>
       <p>{children}</p>
       {action}
@@ -308,7 +307,6 @@ export function CopySuccessToast({ sequence }: { sequence: number }) {
           aria-live="polite"
           aria-atomic="true"
         >
-          <span aria-hidden="true">✓</span>{" "}
           {t("Password copied successfully.", "密码复制成功。")}
         </div>,
         document.body,

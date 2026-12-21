@@ -12,6 +12,7 @@ export interface Preferences {
   closeToTray: boolean;
   language: "en" | "zh-CN";
   quickSearchShortcut: string;
+  mainWindowShortcut?: string;
 }
 export interface QuickSearchResult {
   entries: {
@@ -126,6 +127,7 @@ export interface SecurityReport {
 }
 /** Every native command takes zero arguments or a single `request` object. */
 export interface ConfigSyncStatus {
+  connected?: boolean;
   registered: boolean;
   enabled: boolean;
   auto_sync: boolean;
@@ -133,6 +135,8 @@ export interface ConfigSyncStatus {
   last_synced_at: string | null;
   error_code: string | null;
   running: boolean;
+  application_running?: boolean;
+  pending?: boolean;
 }
 export interface CommandMap {
   config_sync: {
@@ -143,12 +147,12 @@ export interface CommandMap {
     response: ConfigSyncStatus;
   };
   quick_window: {
-    request: { action: "toggle" | "hide" | "drag" };
+    request: { action: "hide" | "drag" | "show-main" | "devtools" };
     response: null;
   };
   quick_shortcut_status: {
     request: undefined;
-    response: { registered: boolean };
+    response: { registered: boolean; mainRegistered?: boolean };
   };
   quick_status: {
     request: undefined;
@@ -163,6 +167,7 @@ export interface CommandMap {
     response: null;
   };
   quick_search: { request: { query: string }; response: QuickSearchResult };
+  quick_entry_notes: { request: { id: string }; response: string };
   quick_copy: {
     request: { entryId: string; field: "password" | "username" | "url" };
     response: null;
@@ -174,7 +179,10 @@ export interface CommandMap {
     request: { view?: "table" | "grid" };
     response: "table" | "grid";
   };
-  update_preferences: { request: Preferences; response: Preferences };
+  update_preferences: {
+    request: { changes: Partial<Preferences> };
+    response: Preferences;
+  };
   window_action: {
     request: {
       action:
@@ -182,11 +190,12 @@ export interface CommandMap {
         | "maximize"
         | "close"
         | "show"
+        | "state"
         | "drag"
         | "devtools"
         | "quit";
     };
-    response: null;
+    response: boolean | null;
   };
   gesture_status: {
     request: undefined;
@@ -292,6 +301,7 @@ export interface CommandMap {
   security_report: { request: undefined; response: SecurityReport };
 }
 export interface EventMap {
+  "window-maximized": boolean;
   "quick-reset": null;
   "vault-updated": null;
   "preferences-updated": Preferences;

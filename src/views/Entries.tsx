@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { BrandMark } from "../BrandMark";
 import type { FormEvent } from "react";
 import type { Entry, EntryDraft, Snapshot } from "../types";
 import { VaultSession, errorOf } from "../session";
@@ -350,9 +351,7 @@ export function EntryDetails({
       aria-label={t(`Details for ${entry.title}`, `${entry.title} 的详情`)}
     >
       <div className="detail-heading">
-        <span className="entry-avatar large">
-          {entry.title.slice(0, 1).toUpperCase()}
-        </span>
+        <BrandMark className="entry-avatar large" />
         <div>
           <p className="eyebrow">
             {snapshot.groups.find((g) => g.id === entry.groupId)?.name ??
@@ -361,7 +360,7 @@ export function EntryDetails({
           <h2>{entry.title}</h2>
         </div>
         <button
-          className="icon-button"
+          className="text-button detail-favorite"
           aria-label={
             entry.favorite
               ? t("Remove from favorites", "取消收藏")
@@ -377,7 +376,7 @@ export function EntryDetails({
             )
           }
         >
-          {entry.favorite ? "★" : "☆"}
+          {entry.favorite ? t("Favorited", "已收藏") : t("Favorite", "收藏")}
         </button>
       </div>
       <div className="detail-field">
@@ -675,9 +674,6 @@ export function Entries({
     <>
       <div className="page-heading">
         <div>
-          <p className="eyebrow">
-            {t("YOUR PRIVATE COLLECTION", "我的私密收藏")}
-          </p>
           <h1 className="page-title">
             {favorites
               ? t("Favorites", "收藏")
@@ -688,12 +684,6 @@ export function Entries({
                 : t("All entries", "全部条目")}
             <span className="count">{entries.length}</span>
           </h1>
-          <p className="subtitle">
-            {t(
-              "Everything you need. A little easier to find.",
-              "集中管理密码，轻松找到所需条目。",
-            )}
-          </p>
         </div>
         <button className="button primary" onClick={() => setEditor(null)}>
           {t("＋ New entry", "＋ 新建条目")}
@@ -702,7 +692,6 @@ export function Entries({
       <div className="toolbar">
         <label className="search">
           <span className="sr-only">{t("Search entries", "搜索条目")}</span>
-          <span aria-hidden="true">⌕</span>
           <input
             aria-label={t("Search entries", "搜索条目")}
             ref={search}
@@ -1007,9 +996,7 @@ export function Entries({
                         aria-pressed={selected === entry.id}
                         aria-label={`${entry.title} ${entry.username || entry.url || t("Private entry", "私密条目")}${entry.favorite ? t(" Favorite", " 收藏") : ""}`}
                       >
-                        <span className="entry-avatar">
-                          {entry.title.slice(0, 1).toUpperCase()}
-                        </span>
+                        <BrandMark className="entry-avatar" />
                         <span className="entry-meta">
                           <strong className="entry-title">{entry.title}</strong>
                           <span className="entry-subtitle">
@@ -1019,7 +1006,12 @@ export function Entries({
                           </span>
                         </span>
                         {entry.favorite && (
-                          <span aria-label={t("Favorite", "收藏")}>★</span>
+                          <span
+                            className="entry-favorite-label"
+                            aria-hidden="true"
+                          >
+                            {t("Favorite", "收藏")}
+                          </span>
                         )}
                         <span aria-hidden="true">›</span>
                       </button>

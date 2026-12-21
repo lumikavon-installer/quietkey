@@ -151,9 +151,13 @@ fn verify_platform(webview: tauri::webview::PlatformWebview) -> Result<(), Priva
             return Err(PrivacyFailure::NonPrivateProfile);
         }
 
-        let settings: ICoreWebView2Settings4 = core
+        let settings = core
             .Settings()
-            .map_err(|_| PrivacyFailure::AutofillControlUnavailable)?
+            .map_err(|_| PrivacyFailure::NativeApiUnavailable)?;
+        settings
+            .SetAreDefaultContextMenusEnabled(false)
+            .map_err(|_| PrivacyFailure::NativeApiUnavailable)?;
+        let settings: ICoreWebView2Settings4 = settings
             .cast()
             .map_err(|_| PrivacyFailure::AutofillControlUnavailable)?;
         settings
@@ -186,6 +190,7 @@ fn verify_platform(webview: tauri::webview::PlatformWebview) -> Result<(), Priva
     use webkit2gtk::{WebContextExt, WebViewExt, WebsiteDataManagerExt};
 
     let view = webview.inner();
+    view.connect_context_menu(|_, _, _, _| true);
     let view_manager = view.website_data_manager();
     let context = view.context();
     let context_manager = context

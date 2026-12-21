@@ -1,10 +1,11 @@
 use super::*;
 use std::sync::Mutex;
-use tauri_plugin_global_shortcut::Modifiers;
+use tauri_plugin_global_shortcut::{GlobalShortcutExt, Modifiers, Shortcut, ShortcutState};
 
 #[derive(Default)]
 pub(super) struct ShortcutSettings {
     pub registered: Mutex<Option<Shortcut>>,
+    pub main: Mutex<Option<Shortcut>>,
     pub updating: Mutex<()>,
 }
 fn unavailable() -> VaultError {
@@ -55,30 +56,41 @@ pub(super) fn validate_shortcut(value: &str) -> Result<String> {
     );
     Ok(parts.join("+"))
 }
-pub(super) fn register(handle: &tauri::AppHandle, value: &str) -> Result<()> {
-    let shortcut: Shortcut = validate_shortcut(value)?
-        .parse()
-        .map_err(|_| unavailable())?;
-    let state = handle.state::<ShortcutSettings>();
-    let mut current = state.registered.lock().map_err(|_| unavailable())?;
-    if *current == Some(shortcut) {
+pub(super) fn parse(value: &str) -> Result<Shortcut> {
+    validate_shortcut(value)?.parse().map_err(|_| unavailable())
+}
+
+pub(super) fn register(
+    handle: &tauri::AppHandle,
+    slot: &Mutex<Option<Shortcut>>,
+    shortcut: Option<Shortcut>,
+    toggle: fn(&tauri::AppHandle) -> Result<()>,
+) -> Result<()> {
+    let mut current = slot.lock().map_err(|_| unavailable())?;
+    if *current == shortcut {
         return Ok(());
     }
-    handle.global_shortcut().on_shortcut(shortcut, |app, _, event| {
-        if event.state == ShortcutState::Pressed && toggle(app).is_err() {
-            let _ = app.emit("vault-warning", "无法显示快捷搜索 / Could not show quick search");
-        }
-    }).map_err(|_| VaultError::new("SHORTCUT_UNAVAILABLE", "快捷键已被占用或无法注册，请更换组合 / Shortcut unavailable; choose another combination"))?;
+    if let Some(shortcut) = shortcut {
+        handle.global_shortcut().on_shortcut(shortcut, move |app, _, event| {
+            if event.state == ShortcutState::Pressed {
+                if let Err(error) = toggle(app) {
+                    let _ = app.emit("vault-warning", error.message);
+                }
+            }
+        }).map_err(|_| VaultError::new("SHORTCUT_UNAVAILABLE", "快捷键已被占用或无法注册，请更换组合 / Shortcut unavailable; choose another combination"))?;
+    }
     if let Some(old) = *current {
         if handle.global_shortcut().unregister(old).is_err() {
-            let _ = handle.global_shortcut().unregister(shortcut);
+            if let Some(shortcut) = shortcut {
+                let _ = handle.global_shortcut().unregister(shortcut);
+            }
             return Err(VaultError::new(
                 "SHORTCUT_UNAVAILABLE",
                 "无法替换原快捷键 / Could not replace previous shortcut",
             ));
         }
     }
-    *current = Some(shortcut);
+    *current = shortcut;
     Ok(())
 }
 pub(super) fn hide(handle: &tauri::AppHandle) -> Result<()> {
@@ -115,8 +127,19 @@ pub(super) fn toggle(handle: &tauri::AppHandle) -> Result<()> {
 }
 pub(super) fn window_command(handle: &tauri::AppHandle, request: Value) -> Result<Value> {
     match request.get("action").and_then(Value::as_str) {
-        Some("toggle") => toggle(handle)?,
         Some("hide") => hide(handle)?,
+        Some("show-main") => {
+            desktop_window::show(handle).map_err(|_| {
+                VaultError::new("WINDOW", "无法打开主应用 / Could not open the main app")
+            })?;
+            hide(handle)?;
+        }
+        #[cfg(debug_assertions)]
+        Some("devtools") => toggle_devtools(
+            &handle
+                .get_webview_window("quick-search")
+                .ok_or_else(unavailable)?,
+        )?,
         Some("drag") => handle
             .get_webview_window("quick-search")
             .ok_or_else(unavailable)?
@@ -127,16 +150,18 @@ pub(super) fn window_command(handle: &tauri::AppHandle, request: Value) -> Resul
     Ok(Value::Null)
 }
 pub(super) fn dispatch(handle: &tauri::AppHandle, command: &str, request: Value) -> Result<Value> {
+    if command == "quick_window" {
+        return window_command(handle, request);
+    }
     let state = handle.state::<BackendState>();
     let service = state
         .service
         .as_ref()
         .ok_or_else(|| state.startup_error.clone().unwrap_or_else(unavailable))?;
     match command {
-        "quick_window" => window_command(handle, request),
         "get_preferences" => super::dispatch(handle, service, command, request),
-        "quick_status" | "quick_authenticate" | "quick_search" | "quick_copy"
-        | "quick_activity" | "quick_open_url" | "gesture_status" => {
+        "quick_status" | "quick_authenticate" | "quick_search" | "quick_entry_notes"
+        | "quick_copy" | "quick_activity" | "quick_open_url" | "gesture_status" => {
             service.dispatch(command, request)
         }
         _ => Err(VaultError::new(

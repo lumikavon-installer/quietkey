@@ -5,6 +5,7 @@ import type {
   Entry,
   EventMap,
   ImportPreview,
+  Preferences,
   Snapshot,
 } from "../types";
 export const fictionalPassword = "Fictional-Only-Password!2026";
@@ -51,6 +52,13 @@ export class FixtureBridge implements Bridge {
   unlocked = false;
   calls: string[] = [];
   entryView: "table" | "grid" = "table";
+  preferences: Preferences = {
+    autoStart: false,
+    silentStart: false,
+    closeToTray: true,
+    language: "en",
+    quickSearchShortcut: "Ctrl+Alt+K",
+  };
   lastEntryDraftKeys: string[] = [];
   passwords = new Map([["e1", "FictionalEntryOnly!2026"]]);
   handlers = new Map<string, (payload: unknown) => void>();
@@ -149,16 +157,14 @@ export class FixtureBridge implements Bridge {
         result = { enabled: false };
         break;
       case "get_preferences":
-        result = {
-          autoStart: false,
-          silentStart: false,
-          closeToTray: true,
-          language: "en",
-          quickSearchShortcut: "Ctrl+Alt+K",
-        };
+        result = this.preferences;
         break;
       case "update_preferences":
-        result = request;
+        this.preferences = {
+          ...this.preferences,
+          ...(req?.changes as Partial<Preferences>),
+        };
+        result = this.preferences;
         break;
       case "quick_shortcut_status":
         result = { registered: true };

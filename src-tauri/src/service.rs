@@ -302,6 +302,7 @@ impl AppService {
             "quick_status" => self.quick_status(),
             "quick_authenticate" => self.quick_authenticate(request),
             "quick_search" => self.quick_search(request),
+            "quick_entry_notes" => self.quick_entry_notes(request),
             "quick_copy" => self.quick_copy(request),
             "quick_open_url" => self.quick_open_url(request),
             "quick_activity" => self.quick_activity(),

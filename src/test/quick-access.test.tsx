@@ -43,6 +43,7 @@ function fixture() {
     theme: "light",
   }));
   bridge.hooks.set("quick_copy", async () => null);
+  bridge.hooks.set("quick_entry_notes", async () => "Fictional notes");
   bridge.hooks.set("quick_window", async () => null);
   render(<QuickAccess bridge={bridge} />);
   return { bridge, user: userEvent.setup() };
@@ -55,7 +56,7 @@ async function authenticate(user: ReturnType<typeof userEvent.setup>) {
   await user.click(screen.getByRole("button", { name: "Authenticate" }));
   await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
 }
-it("authenticates before searching and copies the keyboard-selected result without reading a secret", async () => {
+it("opens the selected entry from Enter or its view button without reading a password", async () => {
   const { bridge, user } = fixture();
   await screen.findByLabelText("Master password");
   expect(bridge.calls).not.toContain("quick_search");
@@ -63,18 +64,32 @@ it("authenticates before searching and copies the keyboard-selected result witho
   const input = screen.getByRole("combobox");
   expect(input).toHaveFocus();
   let copied: unknown;
+  const viewed: unknown[] = [];
+  bridge.hooks.set("quick_entry_notes", async (request) => {
+    viewed.push(request);
+    return "Fictional notes";
+  });
   bridge.hooks.set("quick_copy", async (request) => {
     copied = request;
     return null;
   });
-  await user.type(input, "邮箱 [work]+.*");
-  await screen.findByRole("option", { name: /Second mail/ });
+  fireEvent.change(input, { target: { value: "邮箱 [work]+.*" } });
+  await screen.findByRole("row", { name: /Second mail/ });
   await user.keyboard("{ArrowDown}{Enter}");
+  await screen.findByRole("heading", { name: "Second mail" });
+  expect(await screen.findByText("Fictional notes")).toBeInTheDocument();
+  expect(copied).toBeUndefined();
+  await user.keyboard("{Control>}{Shift>}{Enter}{/Shift}{/Control}");
   expect(copied).toEqual({ entryId: "two", field: "password" });
   expect(
     await screen.findByText("Password copied. Clears after 30 seconds."),
   ).toBeInTheDocument();
-  await user.keyboard("{ArrowUp}");
+  await user.keyboard("{Escape}");
+  expect(input).toHaveFocus();
+  expect(input).toHaveValue("邮箱 [work]+.*");
+  await user.click(screen.getByRole("button", { name: "View 邮箱 [work]+.*" }));
+  await screen.findByRole("heading", { name: "邮箱 [work]+.*" });
+  expect(viewed).toEqual([{ id: "two" }, { id: "one" }]);
   await user.click(screen.getByRole("button", { name: "Copy website" }));
   expect(copied).toEqual({ entryId: "one", field: "url" });
   expect(bridge.calls).not.toContain("get_entry");
@@ -132,7 +147,7 @@ it("Escape hides the independent window and clears its result selection", async 
   const { bridge, user } = fixture();
   await authenticate(user);
   await user.type(screen.getByRole("combobox"), "mail");
-  await screen.findByRole("option", { name: /Second mail/ });
+  await screen.findByRole("row", { name: /Second mail/ });
   let action: unknown;
   bridge.hooks.set("quick_window", async (request) => {
     action = request;
@@ -140,7 +155,7 @@ it("Escape hides the independent window and clears its result selection", async 
   });
   await user.keyboard("{Escape}");
   expect(action).toEqual({ action: "hide" });
-  expect(screen.queryByRole("option")).toBeNull();
+  expect(screen.queryByRole("row")).toBeNull();
 });
 it("runs all four selected-entry shortcuts throughout the search window", async () => {
   const { bridge, user } = fixture();
@@ -157,8 +172,8 @@ it("runs all four selected-entry shortcuts throughout the search window", async 
   await authenticate(user);
   const input = screen.getByRole("combobox");
   await user.type(input, "mail");
-  await screen.findByRole("option", { name: /Second mail/ });
-  await user.keyboard("{Enter}");
+  await screen.findByRole("row", { name: /Second mail/ });
+  await user.keyboard("{Control>}{Shift>}{Enter}{/Shift}{/Control}");
   await user.keyboard("{Shift>}{Enter}{/Shift}");
   await user.keyboard("{Alt>}{Enter}{/Alt}");
   const open = screen.getByRole("button", { name: "Open website" });
@@ -176,6 +191,34 @@ it("runs all four selected-entry shortcuts throughout the search window", async 
   expect(open).toBeDisabled();
   await user.keyboard("{Control>}{Enter}{/Control}");
   expect(opened).toHaveLength(2);
+});
+it("can open the main app and toggle DevTools from the authentication window", async () => {
+  const { bridge, user } = fixture();
+  const actions: unknown[] = [];
+  bridge.hooks.set("quick_window", async (request) => {
+    actions.push(request);
+    return null;
+  });
+  await user.click(
+    await screen.findByRole("button", { name: "Toggle Chrome DevTools" }),
+  );
+  await user.click(screen.getByRole("button", { name: "Open main app" }));
+  expect(actions).toEqual([{ action: "devtools" }, { action: "show-main" }]);
+  expect(bridge.calls).not.toContain("unlock_vault");
+});
+it("discards pending notes when the quick window resets", async () => {
+  const { bridge, user } = fixture();
+  const pending = deferred<string>();
+  bridge.hooks.set("quick_entry_notes", () => pending.promise);
+  await authenticate(user);
+  await user.type(screen.getByRole("combobox"), "mail");
+  await user.click(
+    await screen.findByRole("button", { name: "View Second mail" }),
+  );
+  await act(async () => bridge.emit("quick-reset", null));
+  await screen.findByLabelText("Master password");
+  await act(async () => pending.resolve("Stale notes"));
+  expect(screen.queryByText("Stale notes")).toBeNull();
 });
 it("uses PIN for independent authentication and falls back to the master password on failure", async () => {
   const { bridge, user } = fixture();

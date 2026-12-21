@@ -28,10 +28,14 @@ jobs:
           ref: ${{ github.event.inputs.tag || github.ref }}
       - name: Check out the configuration sync bridge
         shell: pwsh
+        env:
+          MANAGER_REF: ${{ vars.AI_CONFIG_MANAGER_REF || 'origin/main' }}
         run: |
           git clone https://github.com/lumikavon-installer/ai-config-manager.git ../2-ai-config-manager
           if ($LASTEXITCODE -ne 0) { throw "Could not clone ai-config-manager" }
-          git -C ../2-ai-config-manager checkout d09439b71ef5640a12c3f37a36f3f0cf10c81416
+          $revision = git -C ../2-ai-config-manager rev-parse --verify --end-of-options "$($env:MANAGER_REF)^{commit}"
+          if ($LASTEXITCODE -ne 0) { throw "Could not resolve the sync bridge revision" }
+          git -C ../2-ai-config-manager checkout --detach $revision
           if ($LASTEXITCODE -ne 0) { throw "Could not check out the sync bridge revision" }
       - uses: actions/setup-node@v4
         with:

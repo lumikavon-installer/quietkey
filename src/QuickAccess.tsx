@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { BrandMark } from "./BrandMark";
 import { nativeBridge } from "./bridge";
 import { applyPreferences, useLanguage } from "./desktop";
 import { errorOf } from "./session";
@@ -21,12 +22,15 @@ export function QuickAccess({ bridge = nativeBridge }: { bridge?: Bridge }) {
   const [result, setResult] = useState<QuickSearchResult>(empty);
   const [selected, setSelected] = useState(0);
   const [searching, setSearching] = useState(false);
+  const [details, setDetails] = useState<{ notes: string | null } | null>(null);
+  const viewing = details !== null;
   const [error, setError] = useState("");
   const [copied, setCopied] = useState("");
   const task = useTask();
   const epoch = useRef(0),
     sequence = useRef(0);
   const input = useRef<HTMLInputElement>(null);
+  const backButton = useRef<HTMLButtonElement>(null);
   const passwordInput = useRef<HTMLInputElement>(null);
   function clear() {
     epoch.current++;
@@ -37,6 +41,7 @@ export function QuickAccess({ bridge = nativeBridge }: { bridge?: Bridge }) {
     setQuery("");
     setResult(empty);
     setSelected(0);
+    setDetails(null);
     setCopied("");
     setError("");
     setSearching(false);
@@ -97,9 +102,9 @@ export function QuickAccess({ bridge = nativeBridge }: { bridge?: Bridge }) {
     };
   }, [bridge]);
   useEffect(() => {
-    if (authenticated) input.current?.focus();
+    if (authenticated) (viewing ? backButton : input).current?.focus();
     else if (ready && !gesture && !usePin) passwordInput.current?.focus();
-  }, [authenticated, ready, gesture, usePin]);
+  }, [authenticated, viewing, ready, gesture, usePin]);
   useEffect(() => {
     if (!authenticated) return;
     let last = 0;
@@ -155,12 +160,50 @@ export function QuickAccess({ bridge = nativeBridge }: { bridge?: Bridge }) {
     document
       .getElementById(`quick-option-${selected}`)
       ?.scrollIntoView?.({ block: "nearest" });
-  }, [selected]);
+  }, [selected, viewing]);
   function hide() {
     clear();
     void bridge
       .invoke("quick_window", { action: "hide" })
       .catch((reason) => setError(errorOf(reason).message));
+  }
+  function runWindowAction(action: "show-main" | "devtools" | "drag") {
+    const current = epoch.current;
+    void bridge
+      .invoke("quick_window", { action })
+      .then(() => {
+        if (action === "show-main" && current === epoch.current) clear();
+      })
+      .catch((reason) => {
+        if (action !== "drag" && current === epoch.current)
+          setError(errorOf(reason).message);
+      });
+  }
+  function windowControls(closeLabel: string) {
+    return (
+      <div className="quick-window-controls">
+        <button type="button" onClick={() => runWindowAction("show-main")}>
+          {t("Open main app", "打开主应用")}
+        </button>
+        {import.meta.env.DEV && (
+          <button
+            type="button"
+            aria-label={t("Toggle Chrome DevTools", "切换 Chrome 开发者工具")}
+            onClick={() => runWindowAction("devtools")}
+          >
+            DevTools
+          </button>
+        )}
+        <button
+          type="button"
+          className="icon-button"
+          aria-label={closeLabel}
+          onClick={hide}
+        >
+          ×
+        </button>
+      </div>
+    );
   }
   async function authenticate(pattern: string | null = null) {
     const current = epoch.current;
@@ -187,6 +230,33 @@ export function QuickAccess({ bridge = nativeBridge }: { bridge?: Bridge }) {
     });
   }
   const entry = !searching ? result.entries[selected] : undefined;
+  function closeDetails() {
+    sequence.current++;
+    setDetails(null);
+    task.clearError();
+  }
+  async function viewEntry(index: number) {
+    const item = result.entries[index];
+    if (!item || searching || task.busy) return;
+    const current = epoch.current;
+    const request = ++sequence.current;
+    setSelected(index);
+    setDetails({ notes: null });
+    await task.run(async () => {
+      try {
+        const notes = await bridge.invoke("quick_entry_notes", { id: item.id });
+        if (current === epoch.current && request === sequence.current)
+          setDetails({ notes });
+      } catch (reason) {
+        if (current !== epoch.current || request !== sequence.current) return;
+        if (errorOf(reason).code === "QUICK_AUTH_REQUIRED") void reset();
+        else {
+          setDetails(null);
+          throw reason;
+        }
+      }
+    });
+  }
   async function copy(field: "password" | "username" | "url") {
     if (!entry || task.busy || (field !== "password" && !entry[field])) return;
     const current = epoch.current;
@@ -232,46 +302,49 @@ export function QuickAccess({ bridge = nativeBridge }: { bridge?: Bridge }) {
     <main
       className="quick-access"
       onKeyDown={(event) => {
-        if (event.nativeEvent.isComposing || event.repeat) return;
+        if (
+          event.defaultPrevented ||
+          event.nativeEvent.isComposing ||
+          event.repeat
+        )
+          return;
         if (event.key === "Escape") {
           event.preventDefault();
-          hide();
+          if (viewing) closeDetails();
+          else hide();
+          return;
         }
         if (!authenticated || event.key !== "Enter" || !entry) return;
         const command = event.ctrlKey || event.metaKey;
-        const modifiers =
-          Number(command) + Number(event.altKey) + Number(event.shiftKey);
-        if (modifiers > 1) return;
-        if (!modifiers && (event.target as HTMLElement).closest("button"))
+        if (event.altKey && (command || event.shiftKey)) return;
+        if (!command && !event.altKey && !event.shiftKey) {
+          if (!viewing && !(event.target as HTMLElement).closest("button")) {
+            event.preventDefault();
+            void viewEntry(selected);
+          }
           return;
+        }
         event.preventDefault();
-        if (command) void openUrl();
-        else
-          void copy(
-            event.altKey ? "url" : event.shiftKey ? "username" : "password",
-          );
+        if (command && event.shiftKey) void copy("password");
+        else if (command) void openUrl();
+        else void copy(event.altKey ? "url" : "username");
       }}
     >
-      <div className="quick-access-bar">
-        <span
-          onPointerDown={(event) => {
-            if (event.button === 0)
-              void bridge
-                .invoke("quick_window", { action: "drag" })
-                .catch(() => {});
-          }}
-        >
-          quiet-key · {t("Quick search", "快捷搜索")}
-        </span>
-        <button
-          className="icon-button"
-          aria-label={t("Hide quick search", "隐藏快捷搜索")}
-          onClick={hide}
-        >
-          ×
-        </button>
-      </div>
-      <label className="sr-only" htmlFor="quick-query">
+      {authenticated && (
+        <div className="quick-access-bar">
+          <div
+            className="quick-window-title"
+            onPointerDown={(event) => {
+              if (event.button === 0) runWindowAction("drag");
+            }}
+          >
+            <BrandMark className="quick-title-mark" />
+            <span>{t("quiet-key · Quick search", "密钥管家 · 快捷搜索")}</span>
+          </div>
+          {windowControls(t("Hide quick search", "隐藏快捷搜索"))}
+        </div>
+      )}
+      <label className="sr-only" htmlFor="quick-query" hidden={viewing}>
         {t("Search vault", "搜索密码库")}
       </label>
       <input
@@ -279,10 +352,14 @@ export function QuickAccess({ bridge = nativeBridge }: { bridge?: Bridge }) {
         ref={input}
         className="quick-access-input"
         role="combobox"
-        aria-expanded={authenticated && !!query}
-        aria-controls="quick-options"
+        hidden={viewing}
+        aria-expanded={authenticated && !viewing && !!query}
+        aria-controls={authenticated && !viewing ? "quick-options" : undefined}
+        aria-haspopup="grid"
         aria-autocomplete="list"
-        aria-activedescendant={entry ? `quick-option-${selected}` : undefined}
+        aria-activedescendant={
+          entry && !viewing ? `quick-option-${selected}` : undefined
+        }
         placeholder={t("Type to search…", "输入任意字符搜索…")}
         value={query}
         disabled={!authenticated}
@@ -315,61 +392,133 @@ export function QuickAccess({ bridge = nativeBridge }: { bridge?: Bridge }) {
       />
       {authenticated && (
         <>
-          <div
-            className="quick-access-results"
-            id="quick-options"
-            role="listbox"
-            aria-label={t("Search results", "搜索结果")}
-            aria-busy={searching}
-          >
-            {result.entries.map((item, index) => (
+          {details && entry ? (
+            <section
+              className="quick-entry-details"
+              aria-labelledby="quick-entry-title"
+            >
               <button
-                key={item.id}
-                id={`quick-option-${index}`}
-                role="option"
-                aria-selected={selected === index}
-                tabIndex={-1}
-                className="quick-access-option"
-                onClick={() => {
-                  setSelected(index);
-                  input.current?.focus();
-                }}
+                ref={backButton}
+                type="button"
+                className="text-button quick-entry-back"
+                onClick={closeDetails}
               >
-                <strong>{item.title}</strong>
-                <span>{item.username || item.url}</span>
-                {item.group && <small>{item.group}</small>}
+                <span aria-hidden="true">←</span>{" "}
+                {t("Back to results", "返回搜索结果")}
               </button>
-            ))}
-          </div>
-          <p className="quick-access-hint" role="status">
-            {searching
-              ? t("Searching…", "正在检索…")
-              : !query
-                ? t(
-                    "Search titles, usernames, URLs, notes and groups.",
-                    "搜索标题、用户名、网址、备注和分组。",
-                  )
-                : !result.total
-                  ? t("No matching entries.", "没有匹配的条目。")
-                  : t(
-                      `${result.total} matches${result.total > 100 ? " · showing first 100" : ""}`,
-                      `找到 ${result.total} 项${result.total > 100 ? " · 显示前 100 项" : ""}`,
-                    )}
-          </p>
+              <h2 id="quick-entry-title">{entry.title}</h2>
+              <dl>
+                {entry.username && (
+                  <>
+                    <dt>{t("Username", "用户名")}</dt>
+                    <dd>{entry.username}</dd>
+                  </>
+                )}
+                {entry.url && (
+                  <>
+                    <dt>{t("Website", "网址")}</dt>
+                    <dd>{entry.url}</dd>
+                  </>
+                )}
+                {entry.group && (
+                  <>
+                    <dt>{t("Group", "分组")}</dt>
+                    <dd>{entry.group}</dd>
+                  </>
+                )}
+                {details.notes && (
+                  <>
+                    <dt>{t("Notes", "备注")}</dt>
+                    <dd className="quick-entry-notes">{details.notes}</dd>
+                  </>
+                )}
+              </dl>
+              {details.notes === null && (
+                <p role="status">{t("Loading notes…", "正在加载备注…")}</p>
+              )}
+            </section>
+          ) : (
+            <>
+              <div
+                className="quick-access-results"
+                id="quick-options"
+                role="grid"
+                aria-label={t("Search results", "搜索结果")}
+                aria-busy={searching}
+                aria-readonly="true"
+              >
+                {result.entries.map((item, index) => (
+                  <div
+                    key={item.id}
+                    role="row"
+                    aria-selected={selected === index}
+                    className="quick-access-option"
+                  >
+                    <div
+                      id={`quick-option-${index}`}
+                      role="gridcell"
+                      className="quick-access-option-label"
+                      onClick={() => {
+                        setSelected(index);
+                        input.current?.focus();
+                      }}
+                    >
+                      <strong>{item.title}</strong>
+                      <span>{item.username || item.url}</span>
+                      {item.group && <small>{item.group}</small>}
+                    </div>
+                    <div role="gridcell" className="quick-access-option-tool">
+                      <button
+                        type="button"
+                        className="icon-button quick-view-button"
+                        aria-label={t(
+                          `View ${item.title}`,
+                          `查看 ${item.title}`,
+                        )}
+                        title={t("View entry", "查看条目")}
+                        tabIndex={selected === index ? 0 : -1}
+                        disabled={task.busy}
+                        onClick={() => void viewEntry(index)}
+                      >
+                        <BrandMark className="quick-view-mark" />
+                        {t("View", "查看")}
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <p className="quick-access-hint" role="status">
+                {searching
+                  ? t("Searching…", "正在检索…")
+                  : !query
+                    ? t(
+                        "Search titles, usernames, URLs, notes and groups.",
+                        "搜索标题、用户名、网址、备注和分组。",
+                      )
+                    : !result.total
+                      ? t("No matching entries.", "没有匹配的条目。")
+                      : t(
+                          `${result.total} matches${result.total > 100 ? " · showing first 100" : ""} · Enter to view`,
+                          `找到 ${result.total} 项${result.total > 100 ? " · 显示前 100 项" : ""} · 回车查看`,
+                        )}
+              </p>
+            </>
+          )}
           {entry && (
             <div
               className="quick-access-actions"
+              role="group"
               aria-label={t("Selected entry actions", "所选条目操作")}
             >
               <button
                 className="button primary"
                 aria-label={t("Copy password", "复制密码")}
-                aria-keyshortcuts="Enter"
+                aria-keyshortcuts="Control+Shift+Enter Meta+Shift+Enter"
                 disabled={task.busy}
                 onClick={() => void copy("password")}
               >
                 {t("Copy password", "复制密码")}{" "}
-                <kbd aria-hidden="true">Enter</kbd>
+                <kbd aria-hidden="true">Ctrl+Shift+Enter</kbd>
               </button>
               <button
                 className="button secondary"
@@ -416,22 +565,15 @@ export function QuickAccess({ bridge = nativeBridge }: { bridge?: Bridge }) {
         >
           <header className="quick-auth-header">
             <h2
+              className="quick-window-title"
               onPointerDown={(event) => {
-                if (event.button === 0)
-                  void bridge
-                    .invoke("quick_window", { action: "drag" })
-                    .catch(() => {});
+                if (event.button === 0) runWindowAction("drag");
               }}
             >
-              {t("Authenticate quick search", "认证快捷搜索")}
+              <BrandMark className="quick-title-mark" />
+              <span>{t("Authenticate quick search", "认证快捷搜索")}</span>
             </h2>
-            <button
-              className="icon-button"
-              aria-label={t("Close dialog", "关闭对话框")}
-              onClick={hide}
-            >
-              ×
-            </button>
+            {windowControls(t("Close dialog", "关闭对话框"))}
           </header>
           <div className="quick-auth-body">
             <div className="quick-auth-content">
@@ -443,7 +585,7 @@ export function QuickAccess({ bridge = nativeBridge }: { bridge?: Bridge }) {
                 <p className="quick-auth-description">
                   {t(
                     "Create a vault in the main quiet-key window first.",
-                    "请先在提示词主窗口创建密码库。",
+                    "请先在密钥管家主窗口创建密码库。",
                   )}
                 </p>
               ) : (

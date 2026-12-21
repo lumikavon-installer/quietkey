@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { BrandMark } from "../BrandMark";
 import type { FormEvent } from "react";
 import type {
   BackupReceipt,
@@ -22,6 +23,7 @@ import {
 } from "../ui";
 import { Restore } from "./Auth";
 import { DesktopSettings, GestureSettings } from "./DesktopSettings";
+import { ConfigSync } from "./ConfigSync";
 import { useLanguage } from "../desktop";
 export function Generator({ session }: { session: VaultSession }) {
   const t = useLanguage();
@@ -249,9 +251,7 @@ export function Groups({
           <div className="group-grid">
             {groups.slice(current * 60, current * 60 + 60).map((group) => (
               <article className="group-card" key={group.id}>
-                <span className="group-symbol" aria-hidden="true">
-                  ▱
-                </span>
+                <BrandMark className="group-symbol" />
                 <h2>
                   <button
                     className="text-button"
@@ -411,9 +411,7 @@ export function Backups({ session }: { session: VaultSession }) {
       </Heading>
       <div className="two-cards">
         <section className="card stack">
-          <span className="card-icon" aria-hidden="true">
-            ↗
-          </span>
+          <BrandMark className="card-icon" />
           <h2>{t("Save an encrypted backup", "保存加密备份")}</h2>
           <p>
             {t(
@@ -449,9 +447,7 @@ export function Backups({ session }: { session: VaultSession }) {
           <Notice>{task.error}</Notice>
         </section>
         <section className="card stack">
-          <span className="card-icon" aria-hidden="true">
-            ↙
-          </span>
+          <BrandMark className="card-icon" />
           <h2>{t("Restore a previous copy", "恢复已有备份")}</h2>
           <p>
             {t(
@@ -485,6 +481,13 @@ export function SettingsView({
 }) {
   const t = useLanguage();
   const [tab, setTab] = useState("general");
+  const tabs = [
+    ["general", "General", "常规"],
+    ["privacy", "Privacy & appearance", "隐私与外观"],
+    ["gesture", "Unlock methods", "解锁方式"],
+    ["password", "Master password", "主密码"],
+    ["sync", "Sync", "同步"],
+  ];
   const [passwordDialog, setPasswordDialog] = useState(false);
   function closePasswordDialog() {
     setPasswordDialog(false);
@@ -502,27 +505,14 @@ export function SettingsView({
   const [saved, setSaved] = useState(false);
   return (
     <>
-      <Heading
-        eyebrow={t("MADE FOR YOUR ROUTINE", "按习惯设置")}
-        title={t("Your space, your settings.", "设置")}
-      >
-        {t(
-          "Thoughtful defaults. A few choices to make them yours.",
-          "按使用习惯调整启动、隐私和解锁方式。",
-        )}
-      </Heading>
+      <Heading title={t("Settings", "设置")} />
       <div
         className="settings-tabs"
         role="tablist"
         aria-label={t("Settings", "设置")}
         inert={task.busy}
       >
-        {[
-          ["general", "General", "常规"],
-          ["privacy", "Privacy & appearance", "隐私与外观"],
-          ["gesture", "Unlock methods", "解锁方式"],
-          ["password", "Master password", "主密码"],
-        ].map(([id, en, zh]) => (
+        {tabs.map(([id, en, zh], index) => (
           <button
             key={id}
             type="button"
@@ -533,7 +523,6 @@ export function SettingsView({
             tabIndex={tab === id ? 0 : -1}
             onClick={() => setTab(id)}
             onKeyDown={(e) => {
-              const tabs = ["general", "privacy", "gesture", "password"];
               if (["ArrowRight", "ArrowLeft", "Home", "End"].includes(e.key)) {
                 e.preventDefault();
                 const next =
@@ -542,12 +531,12 @@ export function SettingsView({
                     : e.key === "End"
                       ? tabs[tabs.length - 1]
                       : tabs[
-                          (tabs.indexOf(id) +
+                          (index +
                             (e.key === "ArrowRight" ? 1 : tabs.length - 1)) %
                             tabs.length
                         ];
-                setTab(next);
-                document.getElementById(`tab-${next}`)?.focus();
+                setTab(next[0]);
+                document.getElementById(`tab-${next[0]}`)?.focus();
               }
             }}
           >
@@ -562,7 +551,20 @@ export function SettingsView({
         hidden={tab !== "general"}
         tabIndex={0}
       >
-        {tab === "general" && <DesktopSettings session={session} />}
+        <DesktopSettings session={session} disabled={task.busy} />
+      </div>
+      <div
+        role="tabpanel"
+        id="panel-sync"
+        aria-labelledby="tab-sync"
+        hidden={tab !== "sync"}
+        tabIndex={0}
+      >
+        {tab === "sync" && (
+          <section className="card">
+            <ConfigSync />
+          </section>
+        )}
       </div>
       <div
         role="tabpanel"
@@ -986,7 +988,7 @@ export function Help() {
     <>
       <Heading
         eyebrow={t("A FEW USEFUL THINGS", "使用帮助")}
-        title={t("Make yourself at home.", "轻松使用提示词。")}
+        title={t("Make yourself at home.", "轻松使用密钥管家。")}
       >
         {t(
           "A private vault works best with a few simple habits.",
@@ -1017,7 +1019,7 @@ export function Help() {
           <p>
             {t(
               "Choose a long, unique phrase you can remember. quiet-key has no reset service and cannot recover a forgotten password.",
-              "请选择较长、唯一且容易记忆的密码短语。提示词不提供密码重置服务，遗忘后无法找回。",
+              "请选择较长、唯一且容易记忆的密码短语。密钥管家不提供密码重置服务，遗忘后无法找回。",
             )}
           </p>
           <p>
@@ -1059,7 +1061,7 @@ export function Help() {
         </section>
       </div>
       <section className="card">
-        <h2>{t("About quiet-key · 提示词", "关于 quiet-key · 提示词")}</h2>
+        <h2>{t("About quiet-key", "关于密钥管家")}</h2>
         <p>
           {t(
             "Version 0.2.3. Original interface. No account, telemetry, external fonts, cloud sync or production browser vault.",

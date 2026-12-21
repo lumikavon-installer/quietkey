@@ -11,6 +11,9 @@ test("search position, safe delete menu, copy expiry and right drawer", async ({
     .fill(fictionalPassword);
   await page.getByRole("button", { name: "Unlock vault", exact: true }).click();
   await expect(page.locator(".sidebar .brand")).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: "Quick search", exact: true }),
+  ).toHaveCount(0);
   await page.keyboard.press("Control+p");
   const search = page.getByRole("dialog", { name: "Quick search" });
   await expect(search.getByRole("textbox")).toBeFocused();
@@ -26,7 +29,9 @@ test("search position, safe delete menu, copy expiry and right drawer", async ({
   ).toHaveCount(0);
   const more = row.getByRole("button", { name: "More", exact: true });
   await more.click();
-  await expect(page.getByRole("menuitem", { name: "Delete" })).toBeFocused();
+  await expect(
+    page.getByRole("menuitem", { name: "Copy username" }),
+  ).toBeFocused();
   await page.getByRole("menuitem", { name: "Delete" }).click();
   const confirm = page.getByRole("dialog", { name: "Delete this entry?" });
   await expect(confirm).toBeVisible();

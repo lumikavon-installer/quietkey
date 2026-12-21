@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { BrandMark } from "../BrandMark";
 import type {
   CsvMapping,
   DuplicatePolicy,
@@ -135,7 +136,7 @@ export function ImportView({
       >
         {t(
           "Move a collection into quiet-key. Review it before anything is saved.",
-          "将已有条目迁入提示词，保存前请核对导入预览。",
+          "将已有条目迁入密钥管家，保存前请核对导入预览。",
         )}
       </Heading>
       {exportPath && (
@@ -225,9 +226,7 @@ export function ImportView({
       </ol>
       {result ? (
         <section className="card stack">
-          <span className="success-mark" aria-hidden="true">
-            ✓
-          </span>
+          <BrandMark className="success-mark" />
           <h2>
             {result.added || result.updated
               ? t("Your entries are home.", "条目已导入。")

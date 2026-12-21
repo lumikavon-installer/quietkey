@@ -14,7 +14,7 @@ for (const viewport of [
       .getByRole("button", { name: "Authenticate", exact: true })
       .click();
     await page.getByRole("combobox").fill("mail");
-    await expect(page.getByRole("option")).toHaveCount(20);
+    await expect(page.getByRole("row")).toHaveCount(20);
     for (const label of [
       "Copy password",
       "Copy username",
@@ -33,5 +33,20 @@ for (const viewport of [
       };
     });
     expect(geometry).toEqual({ scrolling: true, overflowing: false });
+    const input = page.getByRole("combobox");
+    await input.press("ArrowDown");
+    await input.press("Enter");
+    await expect(
+      page.getByRole("heading", { name: "Fictional mail 2" }),
+    ).toBeVisible();
+    await expect(page.getByText("Fictional entry notes")).toBeVisible();
+    await page.getByRole("button", { name: "Back to results" }).click();
+    await expect(input).toBeFocused();
+    await page
+      .getByRole("button", { name: "View Fictional mail 1", exact: true })
+      .click();
+    await expect(
+      page.getByRole("heading", { name: "Fictional mail 1" }),
+    ).toBeVisible();
   });
 }

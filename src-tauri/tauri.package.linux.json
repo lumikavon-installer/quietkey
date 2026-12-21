@@ -1,15 +1,14 @@
 {
   "bundle": {
+    "targets": ["deb", "rpm"],
     "linux": {
       "deb": {
-        "files": {
-          "/usr/local/bin/quietkey-cli": "../target/release/quietkey-cli"
-        }
+        "postInstallScript": "linux-post-install.sh",
+        "postRemoveScript": "linux-post-remove.sh"
       },
       "rpm": {
-        "files": {
-          "/usr/local/bin/quietkey-cli": "../target/release/quietkey-cli"
-        }
+        "postInstallScript": "linux-post-install.sh",
+        "postRemoveScript": "linux-post-remove.sh"
       }
     }
   }

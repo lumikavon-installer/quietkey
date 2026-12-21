@@ -1,11 +1,11 @@
-# QuietKey · 静钥: visual language
+# 密钥管家 · KEY
 
-A small, quiet place for a digital life. The original interface uses warm paper, muted evergreen, restrained brass focus outlines and a book-like serif heading treatment, all with local system fonts. It does not reproduce KeePass's window layout or visual assets.
+Open Design 的 `modern-minimal` 方向为此次改版提供了设计基础。预览项目为「密钥管家 · KEY」，其中的条目均为虚构示例。
 
-The `q` mark combines a key-like descender with a soft asymmetric enclosure. The welcome panel's intersecting line orbits and offset solid shape are CSS geometry, not downloaded artwork. A persistent left navigation separates everyday entries from tools and settings. Collection rows use letter tiles rather than fetching site favicons, preventing incidental network disclosure. Details have a deliberate reading order: identity, username, protected password, website, notes, metadata, actions.
+应用使用蓝灰色背景、细分隔线和统一的蓝色 `KEY` 字母标识。窗口、托盘、网页页签和安装包使用同一标识。界面使用本机字体，并为浅色、深色和跟随系统主题提供对应色板。
 
-Wide layouts use two-column collection/detail and paired utility cards. At intermediate widths the detail stacks beneath the collection. On narrow screens the navigation becomes an explicit focus-managed drawer. Forms collapse to one column; generated secrets and long notes wrap. Motion is limited to subtle button/drawer transitions, with a reduced-motion override.
+- 密码库工作区把导航分成条目库、工具和应用三组。条目页将标题、数量和创建操作放在同一行，下方依次排列筛选工具和条目。
+- 解锁页将 `KEY` 标识与认证表单分开。窄窗体把标识移入顶部栏，给认证表单留出更多空间。
+- 快捷窗体延续相同的标识、焦点样式和操作栏。条目右侧的查看按钮与 Enter 打开同一个只读详情。
 
-Light, dark and follow-system themes are settings stored only through the encrypted native vault. Focus states remain visible; state is never communicated by color alone. Critical actions explain what will be changed, what remains recoverable, and whether external backups still need an old password.
-
-This document describes implementation intent, not a visual sign-off. Browser rendering was blocked before launch in the recovery environment; see UI-QA.md.
+主窗体用 `Ctrl+P` 打开快速搜索。独立快捷窗体通过已配置的全局快捷键打开，默认 `Ctrl+Alt+K`。

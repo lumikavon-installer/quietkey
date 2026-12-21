@@ -80,7 +80,7 @@ window action：`minimize`、`maximize`（切换还原）、`close`（遵循关�
 
 | 命令 | request | 结果 |
 |---|---|---|
-| quick_window | action: toggle/hide/drag | null；toggle 显示或隐藏独立搜索窗，显示前要求认证 |
+| quick_window | action: hide/drag/show-main | null。用已配置的全局快捷键打开独立搜索窗。 |
 | quick_shortcut_status | null | {registered:boolean}，确认本次进程是否注册了设置中的全局快捷键 |
 | quick_status | null | {visible,authenticated,exists}，不返回库路径或内容 |
 | quick_authenticate | masterPassword、pattern、pin 中仅一项非 null | null；只认证快捷搜索，不解锁主窗口 |

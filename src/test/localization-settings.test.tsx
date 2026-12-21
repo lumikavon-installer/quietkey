@@ -45,7 +45,7 @@ it("Chinese pages render translated headings, empty states and dialogs", async (
     ["导入", "安全导入条目。"],
     ["备份", "保留一份安全备份。"],
     ["安全检查", "密码库安全检查。"],
-    ["帮助与关于", "轻松使用提示词。"],
+    ["帮助与关于", "轻松使用密钥管家。"],
   ]) {
     await user.click(screen.getByRole("button", { name: nav }));
     await screen.findByRole("heading", { name: heading });

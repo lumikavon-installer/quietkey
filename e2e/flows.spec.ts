@@ -71,9 +71,7 @@ test("fictional narrow navigation focus and overflow", async ({ page }) => {
   await expect(open).toBeFocused();
   await open.click();
   await page.getByRole("button", { name: "Settings", exact: true }).click();
-  await expect(page.locator("main h1")).toHaveText(
-    "Your space, your settings.",
-  );
+  await expect(page.locator("main h1")).toHaveText("Settings");
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,

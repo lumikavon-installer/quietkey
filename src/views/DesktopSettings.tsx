@@ -1,12 +1,22 @@
 import { useEffect, useRef, useState } from "react";
-import { ConfigSync } from "./ConfigSync";
-import { applyPreferences, useLanguage, usePreferences } from "../desktop";
+import {
+  applyPreferences,
+  MAIN_WINDOW_SHORTCUT,
+  useLanguage,
+  usePreferences,
+} from "../desktop";
 import { Field, Modal, Notice, useTask } from "../ui";
 import { Pattern } from "../Pattern";
 import { PinInput, validPin } from "../Pin";
 import type { VaultSession } from "../session";
-import type { UnlockMethod } from "../types";
-export function DesktopSettings({ session }: { session: VaultSession }) {
+import type { Preferences, UnlockMethod } from "../types";
+export function DesktopSettings({
+  session,
+  disabled = false,
+}: {
+  session: VaultSession;
+  disabled?: boolean;
+}) {
   const current = usePreferences();
   const [preferences, setPreferences] = useState(current);
   const baseline = useRef(current);
@@ -18,16 +28,24 @@ export function DesktopSettings({ session }: { session: VaultSession }) {
   }, [current]);
   const t = useLanguage();
   const task = useTask();
+  const busy = disabled || task.busy;
   const [saved, setSaved] = useState(false);
   const [registered, setRegistered] = useState(true);
+  const [mainRegistered, setMainRegistered] = useState(true);
   useEffect(() => {
+    void refreshShortcuts();
+  }, [session]);
+  async function refreshShortcuts() {
     void session
       .read("quick_shortcut_status", undefined)
       .then((value) => {
-        if (value) setRegistered(value.registered);
+        if (value) {
+          setRegistered(value.registered);
+          setMainRegistered(value.mainRegistered ?? true);
+        }
       })
       .catch(() => {});
-  }, [session]);
+  }
   return (
     <section className="card stack">
       <h2>{t("Desktop & startup", "桌面与启动")}</h2>
@@ -35,20 +53,23 @@ export function DesktopSettings({ session }: { session: VaultSession }) {
         className="stack"
         onSubmit={(e) => {
           e.preventDefault();
+          if (busy) return;
           void task.run(async () => {
-            const merged = { ...current };
+            const changes: Partial<Preferences> = {};
             for (const key of Object.keys(
               preferences,
             ) as (keyof typeof preferences)[]) {
               if (preferences[key] !== baseline.current[key])
-                Object.assign(merged, { [key]: preferences[key] });
+                Object.assign(changes, { [key]: preferences[key] });
             }
-            const result = await session.read("update_preferences", merged);
+            const result = await session.read("update_preferences", {
+              changes,
+            });
             if (result) {
               baseline.current = result;
               setPreferences(result);
               applyPreferences(result);
-              setRegistered(true);
+              void refreshShortcuts();
               setSaved(true);
             }
           });
@@ -69,7 +90,7 @@ export function DesktopSettings({ session }: { session: VaultSession }) {
             <input
               type="checkbox"
               checked={preferences[key]}
-              disabled={task.busy}
+              disabled={busy}
               onChange={(e) => {
                 setSaved(false);
                 setPreferences({ ...preferences, [key]: e.target.checked });
@@ -81,7 +102,7 @@ export function DesktopSettings({ session }: { session: VaultSession }) {
         <Field label={t("Language", "语言")}>
           <select
             value={preferences.language}
-            disabled={task.busy}
+            disabled={busy}
             onChange={(e) => {
               setSaved(false);
               setPreferences({
@@ -94,56 +115,40 @@ export function DesktopSettings({ session }: { session: VaultSession }) {
             <option value="zh-CN">简体中文</option>
           </select>
         </Field>
-        <Field
+        <ShortcutField
+          label={t("Main window shortcut", "主窗口快捷键")}
+          hint={t(
+            "Show or hide the main window. Default is Alt+K.",
+            "显示或隐藏主窗口。默认 Alt+K。",
+          )}
+          value={preferences.mainWindowShortcut ?? MAIN_WINDOW_SHORTCUT}
+          disabled={busy}
+          onChange={(value) => {
+            setSaved(false);
+            setPreferences({ ...preferences, mainWindowShortcut: value });
+          }}
+        />
+        {!mainRegistered && (
+          <Notice>
+            {t(
+              "The main window shortcut is unavailable. Use the tray or choose another shortcut.",
+              "主窗口快捷键不可用。请使用托盘或更换快捷键。",
+            )}
+          </Notice>
+        )}
+        <ShortcutField
           label={t("Quick search shortcut", "快捷搜索快捷键")}
           hint={t(
             "Press a combination, or type one such as Ctrl+Alt+K. Authenticate each time the window opens.",
             "按下快捷键组合，或输入如 Ctrl+Alt+K。每次打开快捷窗口均需认证。",
           )}
-        >
-          <input
-            data-shortcut-recorder
-            value={preferences.quickSearchShortcut ?? "Ctrl+Alt+K"}
-            disabled={task.busy}
-            required
-            maxLength={128}
-            onChange={(e) => {
-              setSaved(false);
-              setPreferences({
-                ...preferences,
-                quickSearchShortcut: e.target.value,
-              });
-            }}
-            onKeyDown={(e) => {
-              if (
-                e.key === "Tab" ||
-                e.key === "Escape" ||
-                ["Control", "Alt", "Shift", "Meta"].includes(e.key)
-              )
-                return;
-              if (!e.ctrlKey && !e.altKey && !e.metaKey) return;
-              e.preventDefault();
-              const key = e.code.startsWith("Key")
-                ? e.code.slice(3)
-                : e.code.startsWith("Digit")
-                  ? e.code.slice(5)
-                  : e.code;
-              setSaved(false);
-              setPreferences({
-                ...preferences,
-                quickSearchShortcut: [
-                  e.ctrlKey && "Ctrl",
-                  e.altKey && "Alt",
-                  e.shiftKey && "Shift",
-                  e.metaKey && "Super",
-                  key,
-                ]
-                  .filter(Boolean)
-                  .join("+"),
-              });
-            }}
-          />
-        </Field>
+          value={preferences.quickSearchShortcut}
+          disabled={busy}
+          onChange={(value) => {
+            setSaved(false);
+            setPreferences({ ...preferences, quickSearchShortcut: value });
+          }}
+        />
         {!registered && (
           <Notice>
             {t(
@@ -152,19 +157,7 @@ export function DesktopSettings({ session }: { session: VaultSession }) {
             )}
           </Notice>
         )}
-        <button
-          type="button"
-          className="button secondary"
-          disabled={task.busy}
-          onClick={() =>
-            void task.run(() =>
-              session.read("quick_window", { action: "toggle" }),
-            )
-          }
-        >
-          {t("Open quick search", "打开快捷搜索")}
-        </button>
-        <button className="button primary" disabled={task.busy}>
+        <button className="button primary" disabled={busy}>
           {t("Save settings", "保存设置")}
         </button>
         {saved && (
@@ -172,8 +165,56 @@ export function DesktopSettings({ session }: { session: VaultSession }) {
         )}
       </form>
       <Notice>{task.error}</Notice>
-      <ConfigSync session={session} />
     </section>
+  );
+}
+
+function ShortcutField({
+  label,
+  hint,
+  value,
+  disabled,
+  onChange,
+}: {
+  label: string;
+  hint: string;
+  value: string;
+  disabled: boolean;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <Field label={label} hint={hint}>
+      <input
+        data-shortcut-recorder
+        value={value}
+        disabled={disabled}
+        required
+        maxLength={128}
+        onChange={(event) => onChange(event.target.value)}
+        onKeyDown={(event) => {
+          if (
+            ["Tab", "Escape", "Control", "Alt", "Shift", "Meta"].includes(
+              event.key,
+            ) ||
+            !(event.ctrlKey || event.altKey || event.metaKey)
+          )
+            return;
+          event.preventDefault();
+          const key = event.code.replace(/^(Key|Digit)(?=[A-Z0-9]$)/, "");
+          onChange(
+            [
+              event.ctrlKey && "Ctrl",
+              event.altKey && "Alt",
+              event.shiftKey && "Shift",
+              event.metaKey && "Super",
+              key,
+            ]
+              .filter(Boolean)
+              .join("+"),
+          );
+        }}
+      />
+    </Field>
   );
 }
 export function GestureSettings({ session }: { session: VaultSession }) {

@@ -6,6 +6,7 @@ use std::{
     env,
     io::{self, BufRead, BufReader, Read, Write},
     path::PathBuf,
+    process::ExitCode,
     time::Duration,
 };
 #[cfg(windows)]
@@ -13,13 +14,14 @@ use uds_windows::UnixStream;
 
 const HELP: &str =
     "quiet-key-cli [--data-dir DIR | --endpoint FILE] [--request JSON | --stdin] COMMAND [JSON]\n\
-\nSend a command to the running QuietKey application.\n\
+\nSend a command to the running quiet-key (密钥管家) application.\n\
   --data-dir DIR   Directory containing socket.json\n\
   --endpoint FILE  Path to socket.json\n\
   --request JSON   Request JSON (use - to read stdin)\n\
   --stdin          Read request JSON from stdin, recommended for secrets\n\
   -h, --help       Show this help\n\
-\nWithout a request, JSON null is sent. Results are JSON; failures exit nonzero.";
+\nWithout a request, the CLI sends JSON null. Results are JSON.\n\
+Exit status: 0 for success or help, 1 for an application error, 2 for a CLI error.";
 const MAX_REQUEST: usize = 1_048_576;
 const MAX_RESPONSE: u64 = 64 * 1024 * 1024;
 
@@ -37,7 +39,7 @@ fn run() -> Result<bool, Box<dyn std::error::Error>> {
     while let Some(arg) = args.next() {
         match arg.to_str() {
             Some("-h" | "--help") => {
-                println!("{HELP}");
+                writeln!(io::stdout().lock(), "{HELP}")?;
                 return Ok(true);
             }
             Some("--data-dir" | "--endpoint") => {
@@ -105,7 +107,7 @@ fn run() -> Result<bool, Box<dyn std::error::Error>> {
         .get("ok")
         .and_then(Value::as_bool)
         .ok_or("Invalid response: missing boolean ok")?;
-    println!("{}", serde_json::to_string(&response)?);
+    writeln!(io::stdout().lock(), "{response}")?;
     Ok(ok)
 }
 
@@ -133,16 +135,16 @@ fn default_endpoint() -> Result<PathBuf, Box<dyn std::error::Error>> {
     Ok(PathBuf::from(base).join("app.quietkey.recovered/socket.json"))
 }
 
-fn main() {
+fn main() -> ExitCode {
     match run() {
-        Ok(true) => {}
-        Ok(false) => std::process::exit(1),
+        Ok(true) => ExitCode::SUCCESS,
+        Ok(false) => ExitCode::FAILURE,
         Err(error) => {
             eprintln!(
                 "{}",
                 json!({"ok": false, "error": {"code": "CLIENT", "message": error.to_string()}})
             );
-            std::process::exit(1);
+            ExitCode::from(2)
         }
     }
 }

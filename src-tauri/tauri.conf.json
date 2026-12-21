@@ -6,7 +6,7 @@
   "identifier": "app.quietkey.recovered",
   "build": {
     "beforeDevCommand": "npm run dev",
-    "beforeBuildCommand": "npm run build && cargo build --release -p quietkey-desktop --bin quietkey-cli",
+    "beforeBuildCommand": "npm run build",
     "devUrl": "http://127.0.0.1:1420",
     "frontendDist": "../dist",
     "features": ["desktop"]
@@ -15,7 +15,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "quiet-key · 提示词",
+        "title": "quiet-key",
         "decorations": false,
         "visible": false,
         "width": 1200,
@@ -29,7 +29,7 @@
       {
         "label": "quick-search",
         "url": "index.html?window=quick-search",
-        "title": "quiet-key · 快捷搜索",
+        "title": "quiet-key · Quick Search",
         "decorations": false,
         "visible": false,
         "width": 680,
@@ -51,17 +51,33 @@
   },
   "bundle": {
     "active": true,
-    "targets": "all",
-    "icon": ["icons/icon.png", "icons/icon.ico"],
-    "linux": {
-      "deb": { "files": { "/usr/local/bin/quietkey-cli": "../target/release/quietkey-cli" } },
-      "rpm": { "files": { "/usr/local/bin/quietkey-cli": "../target/release/quietkey-cli" } }
-    },
+    "targets": ["nsis", "deb", "rpm"],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/256x256.png",
+      "icons/icon.png",
+      "icons/icon.ico"
+    ],
     "shortDescription": "Local encrypted password vault",
     "category": "Utility",
+    "linux": {
+      "deb": {
+        "desktopTemplate": "quiet-key.desktop.hbs",
+        "files": {
+          "/usr/local/bin/quiet-key-cli": "../target/release/quiet-key-cli"
+        }
+      },
+      "rpm": {
+        "desktopTemplate": "quiet-key.desktop.hbs",
+        "files": {
+          "/usr/local/bin/quiet-key-cli": "../target/release/quiet-key-cli"
+        }
+      }
+    },
     "windows": {
       "nsis": {
-        "languages": ["SimpChinese", "English"],
+        "languages": ["English", "SimpChinese"],
         "displayLanguageSelector": true,
         "installMode": "perMachine",
         "installerIcon": "icons/icon.ico",

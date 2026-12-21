@@ -18,6 +18,7 @@ bridge.hooks.set("gesture_status", async () => ({
 bridge.hooks.set("quick_authenticate", async () => null);
 bridge.hooks.set("quick_window", async () => null);
 bridge.hooks.set("quick_copy", async () => null);
+bridge.hooks.set("quick_entry_notes", async () => "Fictional entry notes");
 bridge.hooks.set("quick_open_url", async () => null);
 bridge.hooks.set("quick_search", async (request) => ({
   entries: (request as { query: string }).query

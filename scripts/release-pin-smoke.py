@@ -1,6 +1,7 @@
 """Verify PIN and quick-search native commands using a dedicated fictional vault."""
 import importlib.util
 import json
+import time
 from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
@@ -28,6 +29,18 @@ def check(name, condition):
     print("PASS", name, flush=True)
 
 
+def open_quick_by_shortcut():
+    if call("quick_status")["visible"]:
+        call("quick_window", {"action": "hide"})
+    print("Press the configured global quick-search shortcut in the test desktop.", flush=True)
+    deadline = time.monotonic() + 30
+    while time.monotonic() < deadline:
+        if call("quick_status")["visible"]:
+            return
+        time.sleep(0.2)
+    raise AssertionError("Quick search did not open with its keyboard shortcut")
+
+
 status = call("get_status")
 call("unlock_vault", {"masterPassword": master}) if status["exists"] else call(
     "create_vault", {"name": "Fictional release PIN vault", "masterPassword": master}
@@ -49,7 +62,7 @@ call("unlock_vault", {"masterPassword": master})
 call("lock_vault")
 check("PIN unlock succeeds after master authentication", call("unlock_pin", {"pin": pin})["name"] == "Fictional release PIN vault")
 call("lock_vault")
-call("quick_window", {"action": "toggle"})
+open_quick_by_shortcut()
 check("Quick search requires authentication", not client.call("quick_search", {"query": "release"}, endpoint)["ok"])
 call("quick_authenticate", {"pin": pin})
 check("Quick PIN keeps main vault locked", not call("get_status")["unlocked"])
@@ -59,7 +72,7 @@ for field in ("password", "username", "url"):
     call("quick_copy", {"entryId": entry_id, "field": field})
     check(f"Quick copy {field}", True)
 call("quick_window", {"action": "hide"})
-call("quick_window", {"action": "toggle"})
+open_quick_by_shortcut()
 check("Reopening requires fresh authentication", not call("quick_status")["authenticated"])
 print(json.dumps({"passed": len(checks), "entryId": entry_id}, ensure_ascii=False), flush=True)
 (root / "evidence/release-0.2.1-native-results.json").write_text(

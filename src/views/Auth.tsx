@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { BrandMark } from "../BrandMark";
 import { Pattern } from "../Pattern";
 import { PinInput, validPin } from "../Pin";
 import { useLanguage } from "../desktop";
@@ -187,36 +188,20 @@ export function Auth({
     <main className="auth-shell">
       <aside className="auth-aside">
         <div className="brand">
-          <span className="brand-mark">KEY</span>
-          <span>
-            quiet-key <small>提示词</small>
-          </span>
+          <BrandMark className="auth-compact-mark" />
+          <span>{t("quiet-key", "密钥管家")}</span>
         </div>
         <div className="auth-art" aria-hidden="true">
-          <div className="auth-orbit orbit-one" />
-          <div className="auth-orbit orbit-two" />
-          <div className="auth-stone">
-            q<span>{t("PRIVATE BY DESIGN", "为隐私而设计")}</span>
-          </div>
-          <span className="art-label">
-            {t("A little less noise.", "少一点打扰。")}
-            <br />
-            {t("A lot more peace of mind.", "多一份安心。")}
-          </span>
+          <BrandMark className="auth-hero-mark" />
         </div>
         <p className="auth-caption">
-          {t("Your digital life, held quietly.", "妥善守护你的数字生活。")}
-          <br />
           {t(
-            "One encrypted file. Only on your device.",
-            "一个加密文件，仅存于本机。",
+            "Your encrypted vault stays on this device.",
+            "加密密码库保存在此设备。",
           )}
         </p>
       </aside>
       <section className="auth-card">
-        <p className="eyebrow">
-          {t("YOUR PERSONAL SAFE SPACE", "你的专属安全空间")}
-        </p>
         <h1>
           {exists
             ? t("Welcome back.", "欢迎回来。")
@@ -318,30 +303,6 @@ export function Auth({
           </form>
         ) : !exists && !creating ? (
           <div className="stack">
-            <div className="feature-line">
-              <span>01</span>
-              <div>
-                <strong>{t("Local, always", "始终保存在本机")}</strong>
-                <p>
-                  {t(
-                    "No account, no cloud, no tracking.",
-                    "无需账号，无云端，无追踪。",
-                  )}
-                </p>
-              </div>
-            </div>
-            <div className="feature-line">
-              <span>02</span>
-              <div>
-                <strong>{t("One strong key", "一把安全的钥匙")}</strong>
-                <p>
-                  {t(
-                    "Your master password protects everything.",
-                    "主密码守护你的全部信息。",
-                  )}
-                </p>
-              </div>
-            </div>
             <button
               className="button primary"
               onClick={() => {
@@ -350,8 +311,7 @@ export function Auth({
                 setCreating(true);
               }}
             >
-              {t("Create a vault", "创建密码库")}{" "}
-              <span aria-hidden="true">↗</span>
+              {t("Create a vault", "创建密码库")}
             </button>
           </div>
         ) : (
@@ -472,7 +432,6 @@ export function Auth({
           {t("Restore from an encrypted backup", "从加密备份恢复")}
         </button>
         <div className="auth-footnote">
-          <span aria-hidden="true">◇</span>{" "}
           {t(
             "Your master password stays on this device.",
             "主密码仅在此设备使用。",

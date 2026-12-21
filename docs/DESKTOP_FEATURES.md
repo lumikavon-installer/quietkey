@@ -2,11 +2,11 @@
 
 ## Window and tray
 
-The native window is frameless. The top bar supports dragging and double-click maximize/restore; minimize, maximize/restore and close buttons are at the right. Development (`npm run tauri -- dev`) shows a DevTools toggle. The production window command rejects DevTools.
+Drag the title bar to move the frameless window. Double-click it to maximize or restore. Drag an edge or corner to resize. The title bar provides minimize, maximize or restore, and close controls. The WebView disables its default context menu.
 
-The tray menu offers Show, Lock and Quit; double-click restores the window. Close-to-tray locks the vault before hiding. Disable it to exit on close. Silent startup hides the initial window and keeps the tray available. Autostart registers the current executable for the current user (Windows Run registry, Linux autostart desktop file). Moving the executable requires toggling autostart off and on to update its path.
+The tray menu offers Show, Lock and Quit. Click the icon on Windows to restore the window. Close-to-tray locks the vault before hiding. Silent startup requires a tray host. When no tray is available, the app opens visibly and closing exits. Windows registers login launch under the current user's Run key. Linux uses an XDG autostart entry. An enabled login entry follows the application path after an upgrade. Normal launches restore the existing instance. `--silent` and `--autostart` leave it silent.
 
-Desktop preferences are stored separately from the encrypted vault so startup and language work before authentication. Settings has General, Privacy & appearance, Unlock methods and Master password tabs. English/Chinese selection applies to navigation, authentication, settings, entries and favorites, groups, import and preview, backups and restore, security checks, help/about and password generation, including empty states and dialogs. Product names, file formats, user content and shortcuts retain their original spelling.
+Settings has horizontal tabs for General, Privacy & appearance, Unlock methods, Master password and Sync. English displays quiet-key and Simplified Chinese displays 密钥管家. Desktop preferences load before authentication. The app restores the window size, position, maximized state and entry view. If the saved monitor is missing, the app moves the window onto an available monitor.
 
 ## Gesture and PIN
 
@@ -22,9 +22,13 @@ Patterns have much less entropy than a strong master password. On Linux the encr
 
 Ctrl+Alt+K toggles a separate compact search window, including while QuietKey is in the tray or another app has focus. Every opening requires fresh password or configured gesture authentication. Gesture failure requires the master password. This read-only session does not unlock the main window; its renderer cannot call main-vault read, edit, delete or export commands. Hiding, closing, locking, inactivity, source-vault changes or a changed session generation invalidate it. A copy keeps its bounded clipboard lease when the search window hides, allowing the user to paste into another application.
 
-After authentication, the window contains one search input and a results panel. It matches literal, case-insensitive substrings in titles, usernames, URLs, notes and group labels, including Unicode and punctuation. It displays up to the first 100 matches with the total count; passwords are never part of the search response. Use Up/Down to select, Enter to copy the password, Shift+Enter to copy the username, Alt+Enter to copy the URL, Ctrl+Enter to open the URL, or the buttons beneath the results. Modified shortcuts work throughout the window; plain Enter keeps focused buttons' native behavior. The backend validates URLs as HTTP/HTTPS without embedded credentials before opening the system browser. Escape or the close button hides the window and clears the query/results. Password copies retain the fixed 30-second cleanup.
+Search matches literal substrings in titles, usernames, URLs, notes and group labels, ignoring case. Search shows the total and up to 100 results. Use Up or Down to select a result. Press Enter or select the row's View icon to read its details and notes. Escape returns to the results, then hides the window. Ctrl+Shift+Enter copies the password, Shift+Enter copies the username, Alt+Enter copies the URL, and Ctrl+Enter opens the URL. Password copies retain the fixed 30-second cleanup.
 
-Settings → General → Quick search shortcut accepts a recorded key combination or a typed accelerator, default Ctrl+Alt+K. Saving registers the replacement before releasing the previous shortcut; a registration conflict leaves the existing shortcut and saved preferences intact and reports an error. The setting is stored in desktop preferences and old files acquire the default automatically. The tray also offers Quick search, and General settings has an Open quick search button.
+Open main app restores the main window and ends the quick-search session. The main window uses its own authentication. Both title bars offer a Chrome DevTools toggle in development mode.
+
+Settings → General → Quick search shortcut accepts a recorded key combination or a typed accelerator, default Ctrl+Alt+K. Saving registers the replacement before releasing the previous shortcut; a registration conflict leaves the existing shortcut and saved preferences intact and reports an error. The setting is stored in desktop preferences and old files acquire the default automatically. The independent search window opens only through its registered global shortcut.
+
+The main window uses Alt+K by default. Change it under Settings → General. The shortcut locks the vault when it hides the main window. Windows and Linux X11 support global registration. Wayland compositor support varies. In sessions without a tray host, the shortcut minimizes the window instead.
 
 Ctrl+P opens a quick-search panel from every unlocked workspace page. Search matches title, username, URL, notes and group. Up/Down selects, Enter opens details, Escape dismisses; a result can copy its password without displaying it. Locking unmounts the panel.
 
@@ -48,4 +52,4 @@ Windows 10/11 and Linux use AF_UNIX, with a per-process bearer token stored in t
 
 The skill at skills/quietkey includes a Python client, complete command reference and sample evaluation prompts. CPython Windows without socket.AF_UNIX uses Winsock AF_UNIX through ctypes. Native writes emit events so the React session refreshes; lock events immediately clear the UI. File operations retain native selection dialogs and selection tokens.
 
-For isolated native development verification only, debug builds support QUIETKEY_DEV_DATA_DIR. Release ignores it. scripts/native-smoke.py targets evidence/native-smoke/socket.json and only uses fictional data. Native results are recorded in evidence/native-smoke-results.json.
+For isolated native development verification, set `QUIETKEY_DEV_DATA_DIR` in a debug build. This redirects local storage and skips registration with your running AI Config Manager. Release builds ignore this variable. `scripts/native-smoke.py` targets `evidence/native-smoke/socket.json` and uses fictional data.
